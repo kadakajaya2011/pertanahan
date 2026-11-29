@@ -132,6 +132,63 @@ function bulkP(){const s=$('#bps').value,t=$('#btp').value,n=$('#bpn').value.tri
  const rs=S.aj.filter(r=>SEL.has(r.id));if(!rs.length)return;
  if(!confirm('Ubah pengumuman '+rs.length+' pengajuan'+(s?' ke status "'+s+'"':'')+(t?' dengan tanggal '+fd(t):(s?' dengan tanggal hari ini':''))+(n?' dengan nomor "'+n+'"':'')+'?'))return;
  rs.forEach(r=>{const cs=s||r.pst||PST[0];setPs(r,cs,t||(s?TODAY():(r.ptg||'')),n||r.pno||'')});save();SEL.clear();render(1)}
+/* ===== UBAH MASAL PER NIB / KOLOM LAIN (status & pengumuman) ===== */
+const KMC=[['nib','NIB'],['nub','NUB'],['yuridis','Yuridis'],['nik','NIK'],['nop','NOP'],['kode','Kode (blok + nomor)'],['nama','Nama Lengkap'],['namawp','Nama WP']];
+const KMEX={nib:'00123',nub:'0045',yuridis:'0012',nik:'3211xxxxxxxxxxxx',nop:'32.11.010.001.003-0239.0',kode:'0030239',nama:'Nama Lengkap',namawp:'Nama WP'};
+let KMX=new Set(),KMM=[];
+const kmIsNm=c=>c=='nama'||c=='namawp';
+const kmVal=(c,r)=>c=='kode'?kodeOf(r):c=='namawp'?(wpOf(r)=='-'?'':wpOf(r)):r[c];
+function kmNorm(c,v){v=String(v==null?'':v).trim();if(!v)return'';
+ if(kmIsNm(c))return v.toLowerCase().replace(/\s+/g,' ');
+ if(c=='yuridis')v=v.replace(/\/.*$/,'').replace(/^Y/i,'');
+ if(c=='nop'||c=='nik')v=v.replace(/\D/g,'');
+ if(c=='kode'){const d=v.replace(/\D/g,'');v=d.length==18?d.slice(10,13)+d.slice(13,17):v}
+ v=v.replace(/\s+/g,'').toLowerCase();
+ return /^\d+$/.test(v)?v.replace(/^0+(?=\d)/,''):v}
+function kmParse(){const c=$('#kmc').value,sp=kmIsNm(c)?/[\n\r\t;]+/:/[\s,;]+/,seen=new Set(),L=[];let dup=0;
+ String($('#kmv').value).split(sp).forEach(t=>{t=t.trim();if(!t)return;const k=kmNorm(c,t);if(!k)return;if(seen.has(k)){dup++;return}seen.add(k);L.push({k,raw:t})});
+ const map=new Map();S.aj.forEach(r=>{const k=kmNorm(c,kmVal(c,r));if(!k)return;if(!map.has(k))map.set(k,[]);map.get(k).push(r)});
+ return{L:L.map(o=>({...o,rs:map.get(o.k)||[]})),dup}}
+function kmOpen(){KMX=new Set();KMM=[];
+ modal(`<h3 style="margin-top:0">Ubah Masal per NIB / Kolom</h3>
+ <div class="g"><div><label>Cocokkan berdasarkan kolom</label><select id="kmc" onchange="kmDraw()">${KMC.map(([k,l])=>`<option value="${k}">${l}</option>`).join('')}</select></div>
+ <div class="f"><label id="kml"></label><textarea id="kmv" rows="5" oninput="kmDraw()"></textarea></div></div>
+ <div id="kms0" style="display:flex;gap:18px;flex-wrap:wrap;margin-top:10px"></div>
+ <div id="kmh" class="hint"></div>
+ <div id="kmw" style="max-height:240px;overflow:auto;border:1px solid var(--b);border-radius:6px;margin-top:8px"><table><thead><tr><th></th><th>Nilai</th><th>Nama</th><th>NIK</th><th>NIB</th><th>NOP</th><th>Status</th><th>Pengumuman</th></tr></thead><tbody id="kmb"></tbody></table></div>
+ <p class="hint" style="margin-top:12px"><b>Yang diubah</b> (kosong = tidak diubah):</p>
+ <div class="g">
+  <div><label>Status pengajuan</label><select id="kmst"><option value="">— tidak diubah —</option>${STATUS.map(s=>`<option>${s}</option>`).join('')}</select></div>
+  <div><label>Tanggal status (kosong = hari ini bila status diubah)</label><input type="date" id="kmtg"></div>
+  <div><label>Status pengumuman</label><select id="kmps"><option value="">— tidak diubah —</option>${PST.map(s=>`<option>${s}</option>`).join('')}</select></div>
+  <div><label>Tanggal pengumuman (kosong = hari ini bila status diubah)</label><input type="date" id="kmph"></div>
+  <div class="f"><label>No. pengumuman</label><input id="kmpn" placeholder="tidak diubah"></div>
+ </div>
+ <p class="hint">Aturan sama dengan “Ubah masal” biasa dan riwayat status/pengumuman tetap dicatat. Satu nilai bisa cocok ke lebih dari satu pengajuan (mis. NIK yang mengajukan beberapa NOP); hilangkan centang pada baris yang tidak ingin diubah.</p>
+ <p class="ac" style="text-align:right;margin:12px 0 0"><button class="btn" onclick="closeM()">Batal</button> <button class="btn" id="kmsl" onclick="kmSel()">Pilih di tabel</button> <button class="btn p" id="kmsv" onclick="kmSave()">Terapkan</button></p>`);
+ $('#card').style.maxWidth='900px';kmDraw();setTimeout(()=>{const n=$('#kmv');if(n)n.focus()},50)}
+function kmTog(id,on){on?KMX.delete(id):KMX.add(id);const w=$('#kmw'),y=w?w.scrollTop:0;kmDraw();const w2=$('#kmw');if(w2)w2.scrollTop=y}
+function kmDraw(){const c=$('#kmc').value,lab=KMC.find(x=>x[0]==c)[1],p=kmParse();
+ $('#kml').textContent='Tempel daftar '+lab+(kmIsNm(c)?' (satu per baris).':' — satu per baris, atau pisahkan dengan spasi/koma. Bisa tempel kolom '+lab+' langsung dari Excel.');
+ $('#kmv').placeholder=KMEX[c]+'\n'+KMEX[c]+'\n…';
+ KMM=[];p.L.forEach(o=>o.rs.forEach(r=>KMM.push(r)));
+ const ok=KMM.filter(r=>!KMX.has(r.id)),nf=p.L.filter(o=>!o.rs.length),mu=p.L.filter(o=>o.rs.length>1);
+ $('#kms0').innerHTML=`<div><small>Nilai dimasukkan</small><br><b>${p.L.length}</b></div><div><small>Pengajuan cocok</small><br><b>${KMM.length}</b></div><div><small>Akan diubah</small><br><b>${ok.length}</b></div><div><small>Tidak ditemukan</small><br><b style="color:${nf.length?'var(--d)':'inherit'}">${nf.length}</b></div>`;
+ const h=[];if(nf.length)h.push(`<span style="color:var(--d)">Tidak ditemukan di ${esc(lab)}: ${nf.length}${nf.length<=5?' ('+esc(nf.map(o=>o.raw).join(', '))+')':''}</span>`);if(mu.length)h.push(`Nilai yang cocok ke &gt;1 pengajuan: ${mu.length}`);if(p.dup)h.push(`Nilai ganda diabaikan: ${p.dup}`);
+ $('#kmh').innerHTML=h.join(' · ');
+ $('#kmb').innerHTML=p.L.map(o=>o.rs.length?o.rs.map(r=>`<tr><td><input type="checkbox" style="width:auto" ${KMX.has(r.id)?'':'checked'} onchange="kmTog('${r.id}',this.checked)"></td><td>${esc(o.raw)}</td><td>${esc(r.nama)}</td><td>${esc(r.nik)}</td><td>${esc(r.nib)}</td><td>${esc(r.nop)}</td><td>${esc(r.status)}</td><td>${esc(r.pst||PST[0])}</td></tr>`).join(''):`<tr><td></td><td>${esc(o.raw)}</td><td colspan="6" style="color:var(--d)">Tidak ditemukan</td></tr>`).join('')||'<tr><td colspan="8" class="empty">Belum ada nilai.</td></tr>';
+ ['kmsv','kmsl'].forEach(i=>{const b=$('#'+i);if(b)b.disabled=!ok.length})}
+function kmSel(){const ok=KMM.filter(r=>!KMX.has(r.id));if(!ok.length)return;ok.forEach(r=>SEL.add(r.id));closeM();render(1)}
+function kmSave(){kmDraw();const rs=KMM.filter(r=>!KMX.has(r.id)),s=$('#kmst').value,tg=$('#kmtg').value,ps=$('#kmps').value,ph=$('#kmph').value,pn=$('#kmpn').value.trim();
+ if(!rs.length)return alert('Belum ada pengajuan yang dipilih.');
+ if(!s&&!tg&&!ps&&!ph&&!pn)return alert('Isi salah satu kolom yang akan diubah dulu (kolom kosong = tidak diubah).');
+ const ds=[s&&'status → '+s,tg&&'tanggal status → '+fd(tg),ps&&'status pengumuman → '+ps,ph&&'tanggal pengumuman → '+fd(ph),pn&&'no. pengumuman → '+pn].filter(Boolean).join('\n• ');
+ if(!confirm('Ubah '+rs.length+' pengajuan:\n• '+ds+'\nLanjutkan?'))return;
+ rs.forEach(r=>{
+  if(s)setSt(r,s,tg||TODAY());else if(tg){r.tglst=tg;histSet(r,r.status,tg)}
+  if(ps||ph||pn){const cs=ps||r.pst||PST[0];setPs(r,cs,ph||(ps?TODAY():(r.ptg||'')),pn||r.pno||'')}
+ });
+ save();closeM();render(1)}
 function cellTxt(r,c,cn){switch(c){case 'tgl':case 'tglst':case 'ptg':return fd(r[c])+' '+(r[c]||'');case 'namawp':return wpOf(r);case 'jumlah':return String(cn[r.nik]||'');case 'yuridis':return yu(r[c]);case 'pst':return r.pst||PST[0];default:return String(r[c]??'')}}
 function setSt(r,s,t){r.status=s;r.tglst=t;histSet(r,s,t)}
 function chSt(id,v){const r=S.aj.find(x=>x.id==id);setSt(r,v,TODAY());save();render(1)}
@@ -273,7 +330,7 @@ function render(keep){const o0=$('.tw'),sv=o0?[o0.scrollTop,o0.scrollLeft]:[0,0]
  rows=rows.slice().sort((a,b)=>{const x=v(a),y=v(b);if(x===''&&y!=='')return 1;if(y===''&&x!=='')return -1;return(typeof x=='number'?x-y:String(x).localeCompare(String(y),'id',{numeric:true,sensitivity:'base'}))*d})}}
  CUR=rows;const allSel=rows.length>0&&rows.every(r=>SEL.has(r.id));const pages=Math.max(1,Math.ceil(rows.length/PER));if(pg>pages)pg=pages;const sl=rows.slice((pg-1)*PER,pg*PER);
  $('#view').innerHTML=`<div class="bar"><select class="flt" id="qcol" title="Cari di kolom" onchange="qc=this.value;pg=1;render()"><option value="">Semua kolom</option>${cols.map(c=>`<option value="${c}" ${qc==c?'selected':''}>${H[c]}</option>`).join('')}</select><input type="search" placeholder="${qc&&H[qc]?'Cari di kolom '+esc(H[qc])+'…':'Cari di semua kolom…'}" value="${esc(q)}" oninput="q=this.value.toLowerCase();pg=1;render();const n=document.querySelector('.bar input[type=search]');n.focus();n.setSelectionRange(n.value.length,n.value.length)">
- ${tab=='aj'?`<select class="flt" onchange="F.st=this.value;pg=1;render()"><option value="">Semua status</option>${STATUS.map(s=>`<option ${F.st==s?'selected':''}>${s}</option>`).join('')}</select>${dBar()}<select class="flt" title="Status pengumuman" onchange="F.ps=this.value;pg=1;render()"><option value="">Semua status pengumuman</option>${PST.map(s=>`<option ${F.ps==s?'selected':''}>${s}</option>`).join('')}</select>${pgBar()}<select class="flt" onchange="F.kd=this.value;pg=1;render()">${KDOPT.map(o=>`<option value="${o[0]}" ${F.kd==o[0]?'selected':''}>${o[1]}</option>`).join('')}</select><select class="flt" title="Urutkan data" onchange="SORT.k=this.value;if(!SORT.d)SORT.d=1;pg=1;render()">${SORTOPT.map(o=>`<option value="${o[0]}" ${SORT.k==o[0]?'selected':''}>${o[1]}</option>`).join('')}</select><button class="btn s" title="Balik arah urutan" onclick="SORT.d=-SORT.d;pg=1;render()">${SORT.d>0?'▲ A-Z':'▼ Z-A'}</button>`:''}${tab=='aj'||tab=='pd'?wilBar():''}<button class="btn p" onclick="edit()">+ Tambah</button>
+ ${tab=='aj'?`<select class="flt" onchange="F.st=this.value;pg=1;render()"><option value="">Semua status</option>${STATUS.map(s=>`<option ${F.st==s?'selected':''}>${s}</option>`).join('')}</select>${dBar()}<select class="flt" title="Status pengumuman" onchange="F.ps=this.value;pg=1;render()"><option value="">Semua status pengumuman</option>${PST.map(s=>`<option ${F.ps==s?'selected':''}>${s}</option>`).join('')}</select>${pgBar()}<select class="flt" onchange="F.kd=this.value;pg=1;render()">${KDOPT.map(o=>`<option value="${o[0]}" ${F.kd==o[0]?'selected':''}>${o[1]}</option>`).join('')}</select><select class="flt" title="Urutkan data" onchange="SORT.k=this.value;if(!SORT.d)SORT.d=1;pg=1;render()">${SORTOPT.map(o=>`<option value="${o[0]}" ${SORT.k==o[0]?'selected':''}>${o[1]}</option>`).join('')}</select><button class="btn s" title="Balik arah urutan" onclick="SORT.d=-SORT.d;pg=1;render()">${SORT.d>0?'▲ A-Z':'▼ Z-A'}</button>`:''}${tab=='aj'||tab=='pd'?wilBar():''}<button class="btn p" onclick="edit()">+ Tambah</button>${tab=='aj'?'<button class="btn" title="Ubah status dan pengumuman banyak pengajuan sekaligus berdasarkan NIB, NUB, NIK, NOP, kode, dll." onclick="kmOpen()">Ubah Masal (NIB/Kolom)</button>':''}
  ${tab!='aj'?`<button class="btn" onclick="imp()">Impor CSV</button>`:``}
  <button class="btn" onclick="exp()">Ekspor CSV</button>${tab=='aj'?'<button class="btn p" onclick="xlMenu()">Excel ▾</button><button class="btn" title="Isi kolom yang kosong (nama, tempat/tgl lahir, pekerjaan, alamat) dari Data Penduduk berdasarkan NIK" onclick="sinkronPenduduk()">Sinkronkan Penduduk</button>':''}${tab=='aj'&&SB.isAdmin()?`<button class="btn" onclick="gsSync()">Sinkron ke Sheet</button><button class="btn s" title="Pengaturan Google Sheet" onclick="gsCfg()">⚙</button><button class="btn s" title="Tes koneksi Google Sheet" onclick="gsTest()">Tes</button>`:''}${tab=='aj'?'<button class="btn" onclick="nubGap()">Cari NUB terlewat</button>':''}<button class="btn" onclick="window.print()">Cetak</button>
  <button class="btn d" onclick="clr()">Kosongkan</button></div>
@@ -289,7 +346,7 @@ function pgBar(){const ns=new Map(),ts=new Map();
  return `<select class="flt" title="Tampilkan hanya nomor pengumuman tertentu" onchange="F.pn=this.value;pg=1;render()"><option value="">Semua nomor pengumuman</option>${N.map(([v,c])=>`<option value="${esc(v)}" ${F.pn==v?'selected':''}>${esc(v)} (${c})</option>`).join('')}</select><select class="flt" title="Tampilkan hanya tanggal pengumuman tertentu" onchange="F.pt=this.value;pg=1;render()"><option value="">Semua tanggal pengumuman</option>${D.map(([v,c])=>`<option value="${esc(v)}" ${F.pt==v?'selected':''}>${fd(v)} (${c})</option>`).join('')}</select>`}
 function luasNum(v){v=String(v==null?'':v).trim();if(!v)return'';if(/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(v))v=v.replace(/\./g,'').replace(',','.');else v=v.replace(',','.');const n=parseFloat(v);return isNaN(n)?'':n}
 function freezeCols(){const t=$('.tw table');if(!t)return;const hr=t.querySelector('thead tr');if(!hr||!hr.querySelector('.c-nama'))return;const hs=[...hr.children];const last=hs.findIndex(h=>h.classList.contains('c-nama'));let x=0;const L=[];for(let i=0;i<=last;i++){L.push(x);x+=hs[i].getBoundingClientRect().width}t.querySelectorAll('tr').forEach(tr=>{if(tr.children.length<=last)return;for(let i=0;i<=last;i++){const c=tr.children[i];if(c.colSpan>1)continue;c.classList.add('fz');c.style.left=L[i]+'px';if(i==last)c.classList.add('fl')}})}
-function modal(h){$('#card').innerHTML=h;$('#m').classList.add('on')}function closeM(){$('#m').classList.remove('on')}
+function modal(h){$('#card').innerHTML=h;$('#m').classList.add('on')}function closeM(){$('#m').classList.remove('on');$('#card').style.maxWidth=''}
 $('#m').addEventListener('click',e=>{if(e.target.id=='m')closeM()});
 function edit(id){const cols=T[tab].cols.filter(c=>c!='jumlah'),r=S[tab].find(x=>x.id==id)||{status:'Pendaftaran',tglst:TODAY()};
  const yv=String(r.yuridis||'').replace(/^Y/i,'').replace(/\/2026$/,''),inp=c=>c=='yuridis'?`<div style="display:flex;align-items:center;gap:6px"><input id="f_yuridis" inputmode="numeric" maxlength="5" placeholder="....." value="${esc(yv)}" oninput="this.value=this.value.replace(/\\D/g,'')" style="text-align:center"><b>/2026</b></div>`:c=='pekerjaan'?`<select id="f_pekerjaan"><option value="">— pilih pekerjaan —</option>${(r.pekerjaan&&!PEKERJAAN.includes(r.pekerjaan)?[r.pekerjaan]:[]).concat(PEKERJAAN).map(s=>`<option ${r.pekerjaan==s?'selected':''}>${esc(s)}</option>`).join('')}</select>`:c=='nib'?`<input id="f_nib" inputmode="numeric" maxlength="5" placeholder="5 digit" value="${esc(r.nib)}" oninput="this.value=this.value.replace(/\\D/g,'')" style="text-align:center">`:c=='namawp'?`<input id="f_namawp" readonly value="${esc(r.nop?wpOf(r):'')}">`:c=='tgl'||c=='tglst'||c=='ptg'?`<input type="date" id="f_${c}" value="${esc(r[c])}">`:c=='pst'?`<select id="f_pst">${PST.map(s=>`<option ${(r.pst||PST[0])==s?'selected':''}>${s}</option>`).join('')}</select>`:c=='status'?`<select id="f_${c}">${STATUS.map(s=>`<option ${r[c]==s?'selected':''}>${s}</option>`).join('')}</select>`:c=='alamat'||c=='ket'?`<textarea id="f_${c}" rows="2">${esc(r[c])}</textarea>`:`<input id="f_${c}" value="${esc(r[c])}" ${c=='nik'?'inputmode="numeric" maxlength="16"':c=='luas'?'inputmode="decimal" placeholder="mis. 250"':''}>`;

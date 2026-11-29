@@ -105,7 +105,7 @@ const save=()=>{SB.push()};
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const fd=d=>{if(!d)return'';const[a,b,c]=d.split('-');return c?`${c}-${b}-${a}`:d};
-const STATUS=['Pendaftaran','Diserahkan Ke-BPN','Dikembalikan dari BPN','Pemberkasan','Proses Verifikasi','Selesai','Diserahkan'];
+const STATUS=['Pendaftaran','Diserahkan Ke-BPN','Dikembalikan dari BPN','Pemberkasan','Penandatanganan','Proses Verifikasi','Selesai','Diserahkan'];
 const TODAY=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
 let DMAP=new Map();const wpOf=r=>DMAP.get(r.nop)||'-';
 const SEL=new Set();let CUR=[];

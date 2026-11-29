@@ -48,11 +48,22 @@ function login(msg){gate(`<div class="sbbox"><h2>${E(O.title||'')}</h2><p>Masuk 
  $('#sbrs').onclick=async()=>{if(!em())return login('Isi email dahulu.');const{error}=await sb.auth.resetPasswordForEmail(em(),{redirectTo:location.href.split('#')[0]});login(error?'Gagal: '+E(error.message):'Tautan reset kata sandi dikirim ke email.')}}
 /* ---------- muat data ---------- */
 async function loadCol(c){
- const m=snap[c.key]={},V=vers[c.key]={},all=[];
- for(let a=0;;a+=1000){const{data,error}=await sb.from(c.table).select('id,data,ver').order('id').range(a,a+999);if(error)throw error;data.forEach(x=>{all.push(x.data);m[x.id]=J(x.data);V[x.id]=x.ver});if(data.length<1000)break}
+ const m=snap[c.key]={},V=vers[c.key]={},all=[];let last=null,n=c.pg||200,tries=0;
+ for(;;){
+  const k=n;let q=sb.from(c.table).select('id,data,ver').order('id').limit(k);if(last!==null)q=q.gt('id',last);
+  const{data,error}=await q;
+  if(error){
+   /* timeout: perkecil halaman & coba lagi (berkas besar), bukan langsung gagal */
+   if((error.code==='57014'||/timeout/i.test(error.message||''))&&(k>10||tries<3)){if(k>10)n=Math.max(10,k>>1);else{tries++;await new Promise(r=>setTimeout(r,1500*tries))}continue}
+   throw error}
+  data.forEach(x=>{all.push(x.data);m[x.id]=J(x.data);V[x.id]=x.ver});
+  if(data.length)last=data[data.length-1].id;
+  if(data.length<k)break}
  c.set(all);if(c.single&&!(c.sid in m))m[c.sid]=J(c.get()[0]);c.ok=true}
-async function loadAll(){const ls=cols.filter(c=>SB.akses(c.mod)!=='tidak');let i=0;
- await Promise.all(ls.map(async c=>{try{await loadCol(c)}catch(e){c.ok=false;toast('Gagal memuat '+c.table+': '+(e.message||e),9000)}i++;status('Memuat data… '+i+'/'+ls.length)}))}
+async function loadAll(){const ls=cols.filter(c=>SB.akses(c.mod)!=='tidak');let i=0,j=0;
+ /* maksimal 3 tabel dimuat bersamaan agar database tidak kewalahan */
+ const w=async()=>{while(j<ls.length){const c=ls[j++];try{await loadCol(c)}catch(e){c.ok=false;toast('Gagal memuat '+c.table+': '+(e.message||e),9000)}i++;status('Memuat data… '+i+'/'+ls.length)}};
+ await Promise.all([w(),w(),w()])}
 SB.reload=async()=>{await loadAll();O.onData&&O.onData('*')};
 /* ---------- simpan (diff & push) ---------- */
 async function conflict(c,id,res){const{data}=await sb.from(c.table).select('id,data,ver,updated_by').eq('id',id).maybeSingle();let arr=c.get().slice();

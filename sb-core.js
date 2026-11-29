@@ -108,9 +108,9 @@ function subscribe(){const ch=sb.channel('sb-'+O.module+'-'+Math.random().toStri
  ch.subscribe(s=>{conn=s==='SUBSCRIBED';const d=$('#sbdot');if(d)d.textContent=conn?'🟢':'🔴'})}
 /* ---------- bar & kelola pengguna ---------- */
 function bar(){ui();const mt=$('#sbmenu');let b=$('#sbbar');
- const L=C.links||{},cur=O.module==='letterc'?'letterc':O.module==='pbb'?'pbb':'ptsl',oth=cur==='ptsl'?['letterc','Letter C',L.letterc]:['ptsl','Pengajuan PTSL',L.ptsl];
+ const L=C.links||{},cur=O.module==='letterc'?'letterc':O.module==='pbb'?'pbb':'ptsl',oth=cur==='ptsl'?['menu','Menu Utama',L.menu||'./']:['ptsl','Pengajuan PTSL',L.ptsl];
  const ro=SB.akses(O.module)==='baca';
- const lnk=oth[2]&&SB.akses(oth[0]==='letterc'?'letterc':'ptsl')!=='tidak'?`<a class="mi" href="${E(oth[2])}">↗ ${oth[1]}</a>`:'';
+ const lnk=oth[0]==='menu'?`<a class="mi" href="${E(oth[2])}">🏠 ${oth[1]}</a>`:oth[2]&&SB.akses('ptsl')!=='tidak'?`<a class="mi" href="${E(oth[2])}">↗ ${oth[1]}</a>`:'';
  const adm=SB.isAdmin()?'<button class="mi" id="sbadm">👥 Kelola Pengguna</button>':'';
  if(mt){/* menyatu dengan menu aplikasi */
   if(b)b.remove();

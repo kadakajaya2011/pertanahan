@@ -30,11 +30,12 @@ table{width:100%;border-collapse:collapse;background:#fff}th,td{padding:9px;bord
 .sk .ttd{display:flex;justify-content:space-between;margin-top:18px;page-break-inside:avoid}.sk .ttd div{width:260px;text-align:center}
 .sk .cat{font-size:10.5px;margin-top:10px}
 .pcb{position:relative;flex:1;min-width:280px}.pcb .search{width:100%;box-sizing:border-box}.pcb .cbx{position:absolute;right:8px;top:50%;transform:translateY(-50%);border:0;background:none;cursor:pointer;color:#66736a;font-size:14px}.pcb .search{padding-right:30px}.mpl{display:flex;gap:7px;align-items:center;padding:4px 2px;font-size:13px;cursor:pointer}.mpl input{width:auto!important;margin:0}.mpl small{color:#66736a}.pcbr{position:absolute;left:0;right:0;top:100%;margin-top:3px;background:#fff;border:1px solid #cbd8cf;border-radius:8px;box-shadow:0 8px 24px #0003;max-height:320px;overflow:auto;z-index:50}.pcbr div{padding:8px 10px;cursor:pointer;border-bottom:1px solid #eef3ef;font-size:13px}.pcbr div:last-child{border:0}.pcbr div:hover,.pcbr div.on{background:#e8f3ec}.pcbr small{color:#66736a}.pcbr .em{padding:10px;color:#66736a;cursor:default}
-.hlw{position:relative}.hlw .hlbtn{white-space:nowrap}.hlw .hlbtn.on{background:#fff176;color:#5f4b00}
+.hlw{position:relative}.hlw .hlbtn{white-space:nowrap}.hlw .hlbtn.on{background:var(--hlc,#fff176);color:#222}
+.hlcol{display:flex;align-items:center;gap:6px;margin-bottom:7px;font-size:11px;color:var(--muted);flex-wrap:wrap}.hlcol .sw{width:22px;height:22px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #9aa8a0;cursor:pointer;padding:0}.hlcol .sw.sel{box-shadow:0 0 0 2px #14532d}.hlcol input[type=color]{width:30px;height:24px;padding:0;border:1px solid #cbd8cf;border-radius:5px;background:#fff;cursor:pointer}
 .hlpop{position:absolute;left:0;top:100%;margin-top:3px;background:#fff;border:1px solid #cbd8cf;border-radius:8px;box-shadow:0 8px 24px #0003;width:320px;z-index:50;padding:8px}
 .hlpop .hlist{max-height:260px;overflow:auto}.hlpop .hlg{font-size:11px;font-weight:700;color:#31523c;background:#eef5f0;padding:4px 7px;border-radius:5px;margin:6px 0 3px}.hlpop .mpl{padding:4px 6px}.hlpop .mpl:hover{background:#fff9c4}
 .hlpop .hlft{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:7px;font-size:11px;color:var(--muted)}
-.sk .bk td.hl{background:#fff176!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.sk .bk td.hl{background:var(--hlc,#fff176)!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 @page{size:330mm 215mm;margin:10mm 15mm}
 @media print{html,body{height:auto!important;min-height:0!important;background:#fff;margin:0}header,aside,.no-print{display:none!important}.layout{display:block;min-height:0!important}main{padding:0!important;margin:0!important;max-width:none;width:100%}.page{display:none!important}.page.active{display:block!important}.panel{border:0;box-shadow:none;padding:0;margin:0}
 .sk{font-size:12px;line-height:1.3}.sk p{margin:5px 0}.sk h3{margin:6px 0 1px}.sk .no{margin-bottom:6px}.sk .kop{padding-bottom:5px;margin-bottom:6px}.sk .kl img{height:62px;width:62px}.sk .kt{line-height:1.25}.sk .bk{margin:5px 0}.sk .bk th,.sk .bk td{padding:2px 4px;font-size:12px}.sk .ttd{margin-top:10px}.sk .idt td{font-size:12px;padding:0 6px}
@@ -225,17 +226,21 @@ function saveMutasi(){const x=db.c.find(a=>a.id===mc.value);if(!x)return;
 function renderMutasi(){let f=document.getElementById('mFilter')?.value||'';let a=db.mutasi.filter(x=>!f||x.cId===f);mutasiTable.innerHTML=a.length?`<table><tr><th>Tanggal</th><th>Kohir</th><th>Persil</th><th>Jenis</th><th>Dari</th><th>Kepada</th><th>Luas</th><th>Dasar</th><th>Keterangan</th><th></th></tr>${a.map(m=>{let x=db.c.find(c=>c.id===m.cId)||{};return `<tr><td>${esc(m.tanggal)}</td><td>${esc(x.kohir)}</td><td>${esc(mPersil(m,x))}</td><td>${esc(m.jenis)}</td><td>${esc(m.dari)}</td><td>${esc(m.kepada)}</td><td>${num(m.luas)} m²</td><td>${esc(m.dasar)}</td><td>${esc(m.ket)}</td><td><button onclick="delMut('${m.id}')">Hapus</button></td></tr>`}).join('')}</table>`:'<div class="empty">Belum ada mutasi.</div>'}
 function delMut(id){if(confirm('Hapus mutasi ini?')){db.mutasi=db.mutasi.filter(x=>x.id!==id);save()}}
 function renderSearch(){let q=(document.getElementById('globalQ')?.value||'').toLowerCase().trim();if(!q){searchOut.innerHTML='<div class="empty">Masukkan kata pencarian.</div>';return}let a=db.c.filter(x=>JSON.stringify(x).toLowerCase().includes(q));searchOut.innerHTML=a.length?`<table><tr><th>Kohir</th><th>Atas Nama</th><th>Tempat Tinggal</th><th>Total Luas</th><th></th></tr>${a.map(x=>`<tr><td>${esc(x.kohir)}</td><td>${esc(x.atasNama)}</td><td>${esc(x.tempatTinggal)}</td><td>${num(totalRows(x,'sawah','luas')+totalRows(x,'darat','luas')+totalRows(x,'bangunan','luas'))} m²</td><td><button onclick="detail('${x.id}')">Buka</button></td></tr>`).join('')}</table>`:'<div class="empty">Data tidak ditemukan.</div>'}
-let HL=new Set(),HLopen=false;
+let HL=new Set(),HLopen=false,HLC='#fff176';
+try{const c=localStorage.getItem('lcHlColor');if(/^#[0-9a-f]{6}$/i.test(c||''))HLC=c}catch(e){}
+const HLP=[['#fff176','Kuning'],['#b9f6ca','Hijau'],['#ffcc80','Oranye'],['#f8bbd0','Merah muda'],['#81d4fa','Biru'],['#e1bee7','Ungu']];
+function hlApply(){const c=document.getElementById('certificate'),w=document.getElementById('hlw');[c,w].forEach(e=>e&&e.style.setProperty('--hlc',HLC))}
+function hlColor(v,final){HLC=v;try{localStorage.setItem('lcHlColor',v)}catch(e){}hlApply();if(final)renderHL()}
 const hk=(t,r)=>t+'|'+(r.id||r.persil);
 const hlc=(t,r)=>(r&&HL.has(hk(t,r)))?' hl':'';
 function renderHL(){const w=document.getElementById('hlw');if(!w)return;const id=document.getElementById('printSel')?.value,x=id&&db.c.find(a=>a.id===id);
- if(!x){w.innerHTML='';HL.clear();HLopen=false;return}
- const old=w.querySelector('.hlist'),st=old?old.scrollTop:0;
+ if(!x){w.innerHTML='';HL.clear();HLopen=false;hlApply();return}
+ hlApply();const old=w.querySelector('.hlist'),st=old?old.scrollTop:0;
  const grp=['sawah','darat','bangunan'].map(t=>({t,rows:act(x,t)})).filter(g=>g.rows.length);
  const valid=new Set();grp.forEach(g=>g.rows.forEach(r=>valid.add(hk(g.t,r))));[...HL].forEach(k=>{if(!valid.has(k))HL.delete(k)});
  const n=HL.size;
  const list=grp.length?grp.map(g=>`<div class="hlg">${TL[g.t].toUpperCase()}</div>`+g.rows.map(r=>`<label class="mpl"><input type="checkbox" data-k="${esc(hk(g.t,r))}" ${HL.has(hk(g.t,r))?'checked':''} onchange="hlToggle(this)"> <b>${esc(r.persil||'(tanpa nomor)')}</b> <small>${num(r.luas)} m²</small></label>`).join('')).join(''):'<div class="empty" style="padding:12px">Letter C ini belum memiliki baris persil.</div>';
- w.innerHTML=`<button type="button" class="btn secondary hlbtn${n?' on':''}" onclick="hlOpen()">🖍️ Sorot Persil${n?' ('+n+')':''} ▾</button>`+(HLopen?`<div class="hlpop"><div class="hlist">${list}</div><div class="hlft"><span>Persil terpilih disorot kuning pada hasil cetak.</span><button type="button" class="btn secondary" style="padding:5px 9px" onclick="hlClear()">Hapus sorotan</button></div></div>`:'');
+ w.innerHTML=`<button type="button" class="btn secondary hlbtn${n?' on':''}" onclick="hlOpen()">🖍️ Sorot Persil${n?' ('+n+')':''} ▾</button>`+(HLopen?`<div class="hlpop"><div class="hlcol"><span>Warna:</span>${HLP.map(([c,n])=>`<button type="button" class="sw${c===HLC?' sel':''}" style="background:${c}" title="${n}" onclick="hlColor('${c}',1)"></button>`).join('')}<input type="color" value="${HLC}" title="Warna lain" oninput="hlColor(this.value,0)" onchange="hlColor(this.value,1)"></div><div class="hlist">${list}</div><div class="hlft"><span>Persil terpilih disorot pada hasil cetak.</span><button type="button" class="btn secondary" style="padding:5px 9px" onclick="hlClear()">Hapus sorotan</button></div></div>`:'');
  const nl=w.querySelector('.hlist');if(nl)nl.scrollTop=st}
 function hlOpen(){HLopen=!HLopen;renderHL()}
 function hlToggle(el){el.checked?HL.add(el.dataset.k):HL.delete(el.dataset.k);HLopen=true;renderCertificate()}

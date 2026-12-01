@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="id"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><title>Pengajuan PTSL - Desa Kadakajaya</title>
+<html lang="id"><head><meta charset="utf-8"><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><meta name="robots" content="noindex,nofollow"><title>Pengajuan PTSL - Desa Kadakajaya</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
 :root{--bg:#f5f6f8;--c:#fff;--t:#1d2430;--m:#667085;--b:#d9dde5;--p:#0f766e;--d:#b42318;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -90,7 +90,7 @@ body.ppb #ctx{display:none!important}
 <header><div><h1>Pengajuan PTSL — Desa Kadakajaya</h1><small>Kec. Tanjungsari, Kab. Sumedang</small></div><span style="flex:1"></span><button class="btn s" onclick="dbExp()">Ekspor DB (JSON)</button><button class="btn s" onclick="dbImp()">Impor DB (JSON)</button><span id="sbmenu"></span></header>
 <div class="w">
 <div id="pt"></div><div class="tabs" id="tabs"></div>
-<div id="view"></div>
+<div id="view"><p class="hint" style="padding:24px;text-align:center">Memuat data…</p></div>
 </div>
 <div id="m"><div class="card" id="card"></div></div>
 <input type="file" id="file" accept=".csv,.txt,.tsv" hidden><input type="file" id="jfile" accept=".json,application/json" hidden>
@@ -115,6 +115,7 @@ function yrNew(){const d=Math.max(...yrList())+1,n=prompt('Tahun program PTSL ba
 function yrBox(){return `<span style="margin-left:auto;display:inline-flex;gap:6px;align-items:center"><b>Tahun</b><select class="flt" title="Tahun program PTSL" onchange="yrSet(this.value)">${yrList().map(y=>`<option ${y==YR?'selected':''}>${y}</option>`).join('')}</select><button class="btn s" title="Mulai tahun program baru" onclick="yrNew()">+ Tahun Baru</button></span>`}
 const recYr=id=>id?yrOf(S.aj.find(x=>x.id==id)||{}):YR;
 const save=()=>{SB.push()};
+let _rqT=0;function rqRender(){clearTimeout(_rqT);_rqT=setTimeout(()=>{_rqT=0;render(1)},150)}
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const fd=d=>{if(!d)return'';const[a,b,c]=d.split('-');return c?`${c}-${b}-${a}`:d};
@@ -225,7 +226,7 @@ function rkCalc(rows){const m=new Map();let grand=0;
 let REKO={};function rkT(k){REKO[k]=!REKO[k];render()}
 function rkRows(){return AJ().filter(r=>(!F.st||r.status==F.st)&&dOk(r))}
 function rekap(){const R=rkCalc(rkRows());
- $('#view').innerHTML=`<div class="bar"><select class="flt" onchange="F.st=this.value;render()"><option value="">Semua status</option>${STATUS.map(s=>`<option ${F.st==s?'selected':''}>${s}</option>`).join('')}</select>${dBar()}<button class="btn" onclick="rkExp()">Ekspor CSV</button><button class="btn" onclick="window.print()">Cetak</button><span class="hint">Grup = RW, baris di dalamnya = RT. Alamat yang memuat nama desa/kecamatan/kabupaten dihitung GUNTAI.</span></div>
+ $('#view').innerHTML=`<div class="bar"><select class="flt" onchange="F.st=this.value;render()"><option value="">Semua status</option>${STATUS.map(s=>`<option ${F.st==s?'selected':''}>${s}</option>`).join('')}</select>${dBar()}<button class="btn" onclick="rkExp()">Ekspor CSV</button><button class="btn" onclick="window.print()">Cetak</button><button class="btn" title="Ukuran kertas dan arah cetak" onclick="ppOpen()">Kertas ▾</button><span class="hint">Grup = RW, baris di dalamnya = RT. Alamat yang memuat nama desa/kecamatan/kabupaten dihitung GUNTAI.</span></div>
  <div class="box"><div class="tw"><table class="rk"><thead><tr><th>RW</th><th>JUMLAH</th></tr></thead><tbody>${R.groups.map(g=>`<tr class="g1" onclick="rkT('${g.k}')"><td>${g.kids.length?(REKO[g.k]?'⊞ ':'⊟ '):''}${esc(g.label)}</td><td>${g.total}</td></tr>${REKO[g.k]?'':g.kids.map(k=>`<tr><td style="padding-left:30px">${k.rt=='?'?'Tanpa RT':k.rt}</td><td>${k.n}</td></tr>`).join('')}`).join('')}<tr class="gt"><td>Grand Total</td><td>${R.grand}</td></tr></tbody></table></div></div>`}
 function rkExp(){const R=rkCalc(rkRows()),L=[['RW','RT','JUMLAH']];R.groups.forEach(g=>{L.push([g.label,'',g.total]);g.kids.forEach(k=>L.push(['',k.rt,k.n]))});L.push(['Grand Total','',R.grand]);
  dl('rekap-rt-rw-ptsl.csv',new Blob(['\ufeff'+L.map(r=>r.join(',')).join('\n')]))}
@@ -236,13 +237,14 @@ function fillPt(){if(tab=='dp'){$('#pt').innerHTML='<h2>REKAP SEMENTARA JUMLAH P
  $('#pt').innerHTML=`<h2>${ttl}<br>DESA KADAKAJAYA KEC. TANJUNGSARI KAB. SUMEDANG</h2><div>${pj?'STATUS : '+esc(F.st?F.st.toUpperCase():'SEMUA STATUS')+' &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ':''}${pj?dLbl():''}${fx}per TGL. : ${tg}</div>`}
 let _pg=1,_pr=0;
 window.addEventListener('beforeprint',()=>{if(_pr||document.body.classList.contains('ppb'))return;_pr=1;_pg=pg;document.body.classList.toggle('prk',tab=='rk');document.body.classList.toggle('pdup',tab=='aj'&&isDupF(F.kd));const pc=pcCss();document.body.classList.toggle('pcs',!!pc);PER=1e9;pg=1;fillPt();let s=$('#pgs');if(!s){s=document.createElement('style');s.id='pgs';document.head.appendChild(s)}
- let x='';if(tab=='rk'){const n=Math.max(1,document.querySelectorAll('.rk tr').length);x='.rk{font-size:'+Math.max(7,Math.min(12,(280/n-1.4)/0.43)).toFixed(1)+'pt!important}'}
- s.textContent=(tab=='rk'?'@page{size:215mm 330mm;margin:10mm}':tab=='dp'?'@page{size:A4 portrait;margin:10mm}':'@page{size:A4 landscape;margin:10mm}')+x+pc;render(1)});
+ let x='';if(tab=='rk'){const n=Math.max(1,document.querySelectorAll('.rk tr').length);x='.rk{font-size:'+Math.max(7,Math.min(12,((ppG().h-50)/n-1.4)/0.43)).toFixed(1)+'pt!important}'}
+ s.textContent=ppCss()+x+pc;render(1)});
 window.addEventListener('afterprint',()=>{if(!_pr)return;_pr=0;document.body.classList.remove('prk','pdup','pcs');PER=PERSEL;pg=_pg;render(1)});
 
 async function dl(name,data){try{if(typeof claude!='undefined'&&claude.use){const d=await claude.use('downloads');if(d){await d.save({filename:name,data});return}}}catch(e){if(e&&e.code=='declined')return}
  const a=document.createElement('a');a.href=URL.createObjectURL(data instanceof Blob?data:new Blob([data]));a.download=name;a.click()}
-function rkKey(a){a=a||'';if(OUTRX.test(a)&&!/kadakajaya/i.test(a))return{gt:1,rw:0,rt:0};const w=a.match(/RW\.?\s*0*(\d+)/i),p=a.match(/RT\.?\s*0*(\d+)/i);return{gt:0,rw:w?+w[1]:999,rt:p?+p[1]:999}}
+const _rkc=new Map();function rkKey(a){a=a||'';let v=_rkc.get(a);if(!v){if(_rkc.size>20000)_rkc.clear();v=rkKey0(a);_rkc.set(a,v)}return v}
+function rkKey0(a){a=a||'';if(OUTRX.test(a)&&!/kadakajaya/i.test(a))return{gt:1,rw:0,rt:0};const w=a.match(/RW\.?\s*0*(\d+)/i),p=a.match(/RT\.?\s*0*(\d+)/i);return{gt:0,rw:w?+w[1]:999,rt:p?+p[1]:999}}
 function dpCalc(rows){const m=new Map();
  rows.forEach(r=>{let g=m.get(r.nik);if(!g){const k=rkKey(r.alamat);g={nik:r.nik,nama:r.nama,tempat:r.tempat,tgl:r.tgl,n:0,gt:k.gt,rw:k.rw,rt:k.rt};m.set(r.nik,g)}g.n++});
  return [...m.values()].sort((a,b)=>b.n-a.n||a.gt-b.gt||a.rw-b.rw||a.rt-b.rt||(a.nik<b.nik?-1:a.nik>b.nik?1:0))}
@@ -251,7 +253,7 @@ const nikM=n=>S.dpm&&n?String(n).slice(0,-6)+'******':n;
 const TGLCTK=()=>{const d=new Date();return String(d.getDate()).padStart(2,'0')+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+d.getFullYear()};
 function dpRows(){return dpCalc(AJ().filter(r=>(!F.st||r.status==F.st)&&dOk(r)&&wilOk(r)))}
 function daftar(){const L=dpRows(),tot=L.reduce((s,x)=>s+x.n,0);
- $('#view').innerHTML=`<div class="bar"><select class="flt" onchange="F.st=this.value;render()"><option value="">Semua status</option>${STATUS.map(s=>`<option ${F.st==s?'selected':''}>${s}</option>`).join('')}</select>${dBar()}${wilBar()}<label style="display:flex;gap:4px;align-items:center;margin:0"><input type="checkbox" ${S.dpm?'checked':''} onchange="S.dpm=this.checked;save();render()" style="width:auto">Samarkan NIK (6 digit terakhir)</label><button class="btn" onclick="dpExp()">Ekspor CSV</button><button class="btn p" onclick="window.print()">Cetak</button><span class="hint">${L.length} orang · ${tot} pengajuan. Urut: jumlah terbanyak, lalu RW dan RT; alamat luar desa masuk GUNTAI.</span></div>
+ $('#view').innerHTML=`<div class="bar"><select class="flt" onchange="F.st=this.value;render()"><option value="">Semua status</option>${STATUS.map(s=>`<option ${F.st==s?'selected':''}>${s}</option>`).join('')}</select>${dBar()}${wilBar()}<label style="display:flex;gap:4px;align-items:center;margin:0"><input type="checkbox" ${S.dpm?'checked':''} onchange="S.dpm=this.checked;save();render()" style="width:auto">Samarkan NIK (6 digit terakhir)</label><button class="btn" onclick="dpExp()">Ekspor CSV</button><button class="btn p" onclick="window.print()">Cetak</button><button class="btn" title="Ukuran kertas dan arah cetak" onclick="ppOpen()">Kertas ▾</button><span class="hint">${L.length} orang · ${tot} pengajuan. Urut: jumlah terbanyak, lalu RW dan RT; alamat luar desa masuk GUNTAI.</span></div>
  <div class="box"><div class="tw"><table class="dp"><thead><tr><th>NIK</th><th>NAMA LENGKAP</th><th>TEMPAT LAHIR</th><th>TANGGAL LAHIR</th><th>JUMLAH YANG DIAJUKAN</th><th>RT</th><th>RW</th></tr></thead><tbody>${L.map(x=>`<tr><td>${esc(nikM(x.nik))}</td><td>${esc(x.nama)}</td><td>${esc(x.tempat)}</td><td>${fd(x.tgl)}</td><td>${x.n}</td>${x.gt?'<td colspan="2">GUNTAI</td>':`<td>${x.rt==999?'?':x.rt}</td><td>${x.rw==999?'?':x.rw}</td>`}</tr>`).join('')}</tbody><tfoot><tr><td colspan="4"><b>JUMLAH (${L.length} orang)</b></td><td style="text-align:center"><b>${tot}</b></td><td colspan="2"></td></tr></tfoot></table></div></div>`}
 function dpExp(){const e=v=>{v=String(v??'');return/^\d{15,}$/.test(v)?'="'+v+'"':'"'+v.replace(/"/g,'""')+'"'};
  const L=[['NIK','NAMA LENGKAP','TEMPAT LAHIR','TANGGAL LAHIR','JUMLAH YANG DIAJUKAN','RT','RW'],...dpRows().map(x=>[nikM(x.nik),x.nama,x.tempat,fd(x.tgl),x.n,x.gt?'GUNTAI':(x.rt==999?'?':x.rt),x.gt?'GUNTAI':(x.rw==999?'?':x.rw)])];L.push(['JUMLAH',(L.length-1)+' orang','','',L.slice(1).reduce((s,r)=>s+r[4],0),'','']);
@@ -368,10 +370,19 @@ function pcCols(){return['no'].concat(T[tab].cols.filter(c=>c!='kode'))}
 function pcDef(){return pcCols().filter(c=>tab!='aj'||!['nik','jumlah','tglst','ptg'].includes(c)||(c=='nik'&&isDupF(F.kd)))}
 function pcCur(){return Array.isArray(PC[tab])?PC[tab]:pcDef()}
 function pcCss(){if(!Array.isArray(PC[tab])||!T[tab].cols.length)return'';const s=new Set(PC[tab]);return'@media print{'+pcCols().map(c=>`body.pcs.pcs .t-${tab} .c-${c}{display:${s.has(c)?'table-cell':'none'}!important}`).join('')+'}'}
-function pcOpen(){const cur=new Set(pcCur());modal(`<h3 style="margin-top:0">Kolom yang dicetak — ${T[tab].n}</h3><p class="hint">Centang kolom yang ingin ikut tercetak. Pilihan disimpan di browser ini untuk tab ini.${Array.isArray(PC[tab])?'':' Saat ini memakai pengaturan bawaan.'}</p><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;margin:10px 0">${pcCols().map(c=>`<label style="display:flex;gap:6px;align-items:center;margin:0;color:var(--t);font-size:13px"><input type="checkbox" class="pcx" value="${c}" ${cur.has(c)?'checked':''} style="width:auto">${c=='no'?'No':H[c]}</label>`).join('')}</div><div class="bar" style="margin:0"><button class="btn s" onclick="pcAll(1)">Pilih semua</button><button class="btn s" onclick="pcAll(0)">Kosongkan</button><button class="btn s" onclick="pcReset()">Kembali ke bawaan</button><span style="flex:1"></span><button class="btn" onclick="closeM()">Tutup</button><button class="btn" onclick="pcSave(0)">Simpan</button><button class="btn p" onclick="pcSave(1)">Simpan &amp; Cetak</button></div>`)}
+function pcOpen(){const cur=new Set(pcCur());modal(`<h3 style="margin-top:0">Kolom yang dicetak — ${T[tab].n}</h3><p class="hint">Centang kolom yang ingin ikut tercetak. Pilihan disimpan di browser ini untuk tab ini.${Array.isArray(PC[tab])?'':' Saat ini memakai pengaturan bawaan.'}</p><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;margin:10px 0">${pcCols().map(c=>`<label style="display:flex;gap:6px;align-items:center;margin:0;color:var(--t);font-size:13px"><input type="checkbox" class="pcx" value="${c}" ${cur.has(c)?'checked':''} style="width:auto">${c=='no'?'No':H[c]}</label>`).join('')}</div>${ppHTML()}<div class="bar" style="margin:10px 0 0"><button class="btn s" onclick="pcAll(1)">Pilih semua</button><button class="btn s" onclick="pcAll(0)">Kosongkan</button><button class="btn s" onclick="pcReset()">Kembali ke bawaan</button><span style="flex:1"></span><button class="btn" onclick="closeM()">Tutup</button><button class="btn" onclick="pcSave(0)">Simpan</button><button class="btn p" onclick="pcSave(1)">Simpan &amp; Cetak</button></div>`)}
 function pcAll(f){document.querySelectorAll('.pcx').forEach(x=>x.checked=!!f)}
 function pcSave(p){const v=[...document.querySelectorAll('.pcx:checked')].map(x=>x.value);if(!v.length)return alert('Pilih minimal satu kolom.');PC[tab]=v;try{localStorage.setItem(PCK,JSON.stringify(PC))}catch(e){}closeM();if(p)setTimeout(()=>window.print(),80)}
 function pcReset(){delete PC[tab];try{localStorage.setItem(PCK,JSON.stringify(PC))}catch(e){}pcOpen()}
+/* Ukuran kertas cetak (bawaan F4) */
+const PPK='ptsl_pp',PPS={F4:[215,330],A4:[210,297],A3:[297,420],A5:[148,210],Letter:[216,279],Legal:[216,356]};
+let PP=(()=>{try{return JSON.parse(localStorage.getItem(PPK))||{}}catch(e){return{}}})();
+function ppG(){const a=PPS[PP.sz]||PPS.F4,o=PP.or||((tab=='dp'||tab=='rk')?'p':'l');return o=='p'?{w:a[0],h:a[1]}:{w:a[1],h:a[0]}}
+function ppCss(){const g=ppG(),ref=tab=='dp'?190:277,fs=Math.max(6,Math.min(12,8.5*(g.w-20)/ref)).toFixed(2);
+ return `@page{size:${g.w}mm ${g.h}mm;margin:10mm}@media print{body table:not(.rk){font-size:${fs}pt!important}body.prk .w{height:${g.h-24}mm!important}}`}
+function ppSet(k,v){PP[k]=v;try{localStorage.setItem(PPK,JSON.stringify(PP))}catch(e){}}
+function ppHTML(){return `<div class="bar" style="margin:10px 0 0"><label style="margin:0;color:var(--t)">Kertas <select class="flt" onchange="ppSet('sz',this.value)">${Object.keys(PPS).map(k=>`<option value="${k}" ${(PP.sz||'F4')==k?'selected':''}>${k} (${PPS[k][0]}×${PPS[k][1]} mm)</option>`).join('')}</select></label><label style="margin:0;color:var(--t)">Arah <select class="flt" onchange="ppSet('or',this.value)"><option value="" ${PP.or?'':'selected'}>Otomatis</option><option value="p" ${PP.or=='p'?'selected':''}>Potret</option><option value="l" ${PP.or=='l'?'selected':''}>Lanskap</option></select></label></div><p class="hint">Isi tabel menyesuaikan ukuran kertas. Di dialog cetak browser, atur "Skala" ke 100% dan margin ke "Default".</p>`}
+function ppOpen(){modal(`<h3 style="margin-top:0">Ukuran kertas cetak</h3>${ppHTML()}<div class="bar" style="margin:10px 0 0"><span style="flex:1"></span><button class="btn" onclick="closeM()">Tutup</button><button class="btn p" onclick="closeM();setTimeout(()=>window.print(),80)">Cetak</button></div>`)}
 function modal(h){$('#card').innerHTML=h;$('#m').classList.add('on')}function closeM(){$('#m').classList.remove('on');$('#card').style.maxWidth=''}
 $('#m').addEventListener('click',e=>{if(e.target.id=='m')closeM()});
 function edit(id){const cols=T[tab].cols.filter(c=>c!='jumlah'),r=S[tab].find(x=>x.id==id)||{status:'Pendaftaran',tglst:TODAY()};
@@ -1086,6 +1097,6 @@ SB.start({module:'ptsl',title:'Pengajuan PTSL Desa Kadakajaya',
   {key:'pb',table:'berkas',mod:'pemberkasan',rt:1,get:()=>S.pb,set:a=>S.pb=a},
   {key:'lc',table:'letter_c',mod:'letterc',rt:1,ro:1,get:()=>S.lc,set:a=>S.lc=a},
   {key:'lm',table:'mutasi',mod:'letterc',rt:1,ro:1,get:()=>S.lm,set:a=>S.lm=a}],
- onData:(k,remote,ids)=>{try{if(tab=='pb'&&PB.id){if(k=='pb'){if(ids&&ids.has(PB.id)){const e=$('#pbrl');if(e)e.style.display='';pbStat('⚠ Berkas ini diubah pengguna lain — klik Muat ulang',1)}}else if(k=='lc'||k=='lm'){pbLcRef()}else pbPrev();return}render(1)}catch(e){console.error(e)}},
- onReady:()=>{if(SB.akses('pemberkasan')==='tidak')delete T.pb;render()}});
+ onData:(k,remote,ids)=>{try{if(tab=='pb'&&PB.id){if(k=='pb'){if(ids&&ids.has(PB.id)){const e=$('#pbrl');if(e)e.style.display='';pbStat('⚠ Berkas ini diubah pengguna lain — klik Muat ulang',1)}}else if(k=='lc'||k=='lm'){pbLcRef()}else pbPrev();return}rqRender()}catch(e){console.error(e)}},
+ onReady:()=>{clearTimeout(_rqT);_rqT=0;if(SB.akses('pemberkasan')==='tidak')delete T.pb;render()}});
 </script></body></html>

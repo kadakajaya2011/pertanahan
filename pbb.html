@@ -166,7 +166,7 @@ td{border:1px solid #bbb;padding:3px 5px;white-space:normal}tfoot td,.tot td{pos
 <script src="sb-core.js"></script>
 <script>
 const K='pbb_p2_kadakajaya',D=i=>document.getElementById(i),E=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const S={sp:[],aj:[],kl:[],dh:[],sb:[],cf:[]};let db={cur:localStorage.getItem(K+'_cur')||String(new Date().getFullYear())},pm={},xy=[];
+const S={sp:[],aj:[],pd:[],kl:[],dh:[],sb:[],cf:[]};let db={cur:localStorage.getItem(K+'_cur')||String(new Date().getFullYear())},pm={},xy=[];
 try{xy=JSON.parse(localStorage.getItem(K+'_xy')||'[]')}catch(e){}
 const save=()=>{try{localStorage.setItem(K+'_cur',db.cur);localStorage.setItem(K+'_xy',JSON.stringify(xy))}catch(e){}};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -685,7 +685,9 @@ function pdNorm(x){if(x.tl){const t=String(x.tl),d=pdIso(t);if(d){x.tg=x.tg||d;x
  if(!x.du){const m=a.match(/\b(?:DUSUN|DSN\.?|DUKUH|KAMPUNG|KP\.?)\s+(.+?)(?=\s+(?:RT|RW|DESA|DS\.|KEL\.|KELURAHAN|KEC\.|KECAMATAN)\b|[,;]|$)/i);if(m)x.du=m[1].trim()}
  const n2=v=>{v=String(v||'').replace(/\D/g,'').replace(/^0+/,'');return v?v.padStart(2,'0'):''};x.rt=n2(x.rt);x.rw=n2(x.rw);
  x.raw=a.trim();x.al=a.split(/\s+(?:RT|RW|DESA|DS\.|KEL\.|KELURAHAN|KEC\.|KECAMATAN)\b/i)[0].trim();return x}
-function pdFind(nik){const x=pdAll().find(r=>r.nik==nik);if(x)return{...pdNorm({...x}),src:'data penduduk'};
+const pdPtsl=nik=>nik?(S.pd||[]).find(r=>String(r.nik||'').replace(/\D/g,'')==nik):null;
+function pdFind(nik){const p=pdPtsl(nik);if(p){const o=pdNorm({nik,nama:p.nama||'',tl:p.tempat||'',tg:pdIso(p.tgl),pek:p.pekerjaan||'',al:p.alamat||''}),x0=pdAll().find(r=>r.nik==nik);if(x0){['pek','al','rt','rw','du'].forEach(k=>{if(!o[k]&&x0[k])o[k]=x0[k]});if(!o.nama)o.nama=x0.nama||'';if(!o.tl)o.tl=x0.tl||''}o.src='Data Penduduk PTSL';return pdNorm(o)}
+ const x=pdAll().find(r=>r.nik==nik);if(x)return{...pdNorm({...x}),src:'data penduduk'};
  const a=S.aj.find(r=>Object.keys(r).some(k=>/nik|ktp/.test(pdNm(k))&&String(r[k]||'').replace(/\D/g,'')==nik));if(!a)return null;
  const K2=Object.keys(a),pk=re=>{const k=K2.find(k=>re.test(pdNm(k))&&String(a[k]??'').trim()!=='');return k?a[k]:''},o={nik,nama:pk(/^nama(lengkap|wp|pemohon)?$/)||a.nama||'',pek:pk(/pekerjaan/),al:pk(/^alamat/),rt:pk(/^rt$/),rw:pk(/^rw$/),du:pk(/dusun|dukuh|kampung|lingkungan/),src:'data pengajuan PTSL'};
  o.tl=pk(/tempatlahir|tmplahir|tmptlahir|^tempat$|birthplace|^pob$/);o.tg=pdIso(pk(/tanggallahir|tgllahir|tgllhr|birthdate|^dob$/));
@@ -707,7 +709,7 @@ const mbDef=()=>{let d={};try{d=JSON.parse(localStorage.getItem(K+'_mb')||'{}')}
 function mbOpen(id){const e=id&&bList().find(x=>x.id==id);let v;
  if(e&&e.mb)v={...e.mb};else{v={...mbDef(),thn:String(db.cur),tgl:TODAY(),peralihan:'jualbeli',jtanah:'1',docs:[1,2,3,4,5,6],kuasa:false};
   if(e){const l=e.lama[0]||{},b=e.baru[0]||{};Object.assign(v,{nop:l.nop,nama_lama:l.nama,luas:l.luas||'',nama:b.nama,alamat:b.alamat})}}
- v.berkas_no=e?e.no:bNo();v.status=e?e.status:'Diterima';v.ket=e?e.ket:(v.ket||'');v.id=e?e.id:'';B.mbid=v.id;
+ v.berkas_no=e?e.no:bNo();v.status=e?e.status:'Diterima';v.ket=e?e.ket:(v.ket||'');v.id=e?e.id:'';B.mbid=v.id;v=mbLhr(v);
  D('mbT').textContent=(e?'Ubah ':'')+'Berkas Mutasi Habis — Tahun Pajak '+db.cur;
  const seen=new Set();D('dlmb').innerHTML=[...rows().map(r=>[r.nop,r.nama_wp]),...S.dh.map(d=>[d.nop,d.nama])].filter(([n])=>n&&!seen.has(n)&&seen.add(n)).map(([n,nm])=>`<option value="${E(n+' — '+nm)}">`).join('');
  const i=(k,l,a,c)=>`<div class="${c||''}"><label>${l}</label><input id="mb_${k}" value="${E(v[k]||'')}" ${a||''}></div>`,
@@ -730,6 +732,7 @@ function mbGet(){const o={};MBI.forEach(k=>o[k]=D('mb_'+k).value.trim());o.kuasa
 const V=(v,w)=>String(v==null?'':v).trim()?E(v):`<span class="mbd" style="min-width:${w||40}mm"></span>`;
 const mbRow=(l,v,w,c)=>`<div class="r ${c||''}"><span>${l}</span><span>:</span><span>${V(v,w||60)}</span></div>`;
 const mbAlm=o=>[o.alamat,(o.rt||o.rw)?'RT '+(o.rt||'-')+'/RW '+(o.rw||'-'):'',o.desa?'Desa '+o.desa:'',o.kec?'Kec. '+o.kec:'',o.kab?'Kab. '+o.kab:''].filter(Boolean).join(' ');
+const mbLhr=o=>{const r={...o},p=pdPtsl(r.nik),q=pdPtsl(r.knik),a=p&&pdIso(p.tgl),b=q&&pdIso(q.tgl);if(a)r.tgl_lhr=a;if(b)r.ktgl=b;return r};
 const mbTtl=(a,b)=>(a||b)?[a||'',fdl(b)||'.....................'].join(', '):'';
 const mbBx=(s,n,right)=>{s=String(s||'');if(right)s=s.padStart(n,' ');return'<span class="bxs">'+Array.from({length:n},(_,i)=>`<i>${E((s[i]||'').trim())}</i>`).join('')+'</span>'};
 const mbCb=on=>`<span class="cbx">${on?'X':''}</span>`;
@@ -777,10 +780,10 @@ function mbP5(o){return`<div class="mp"><div class="kp"><b>PEMERINTAH KABUPATEN 
  <div class="rt" style="margin-top:4mm">Kadakajaya, ${V(fdl(o.tgl),40)}</div>${mbSig('CAMAT TANJUNGSARI<div class="sn" style="margin-top:26mm">'+(E(o.camat)||'..........................')+'</div>NIP. '+E(o.nipc),'KEPALA DESA KADAKAJAYA<div class="sn" style="margin-top:26mm">'+(E(o.kades)||'..........................')+'</div>')}</div>`}
 function mbP6(o){return`<div class="mp"><h3 style="margin-bottom:0">SURAT PERNYATAAN<br>BELUM MEMPUNYAI NPWP</h3><div style="margin-top:8mm">Yang bertanda tangan dibawah ini :</div>${mbRow('Nama',o.nama,70,'w2')}${mbRow('No Identitas KTP',o.nik,70)}${mbRow('Alamat',mbAlm(o),70)}
  <p class="tj" style="margin-top:6mm">Menyatakan bahwa sampai dengan surat pernyataan ini dibuat saya tidak mempunyai NPWP (Nomor Pokok Wajib Pajak).</p><p class="tj">Demikian Surat Pernyataan ini saya buat sesuai dengan keadaan yang sebenarnya, untuk dapat dipergunakan sebagaimana mestinya.</p><div class="rt" style="margin-top:6mm">${V(o.tempat,30)}, ${V(fdl(o.tgl),40)}</div><div class="sg" style="margin-top:2mm"><div></div><div>Yang Membuat Pernyataan,<div class="mt" style="margin-top:4mm">Materai 10.000,-</div><div class="sn" style="margin-top:10mm">( ${E(o.nama)||'..............................'} )</div></div></div></div>`}
-function mbHtml(o){const f=[mbP1,mbP2,mbP3,mbP4,mbP5,mbP6];return`<div class="mb">${(o.docs||[]).filter(n=>n!=2||o.kuasa).map(n=>f[n-1](o)).join('')}</div>`}
+function mbHtml(o){o=mbLhr(o);const f=[mbP1,mbP2,mbP3,mbP4,mbP5,mbP6];return`<div class="mb">${(o.docs||[]).filter(n=>n!=2||o.kuasa).map(n=>f[n-1](o)).join('')}</div>`}
 function mbCetak(o){if(!(o.docs||[]).length)return alert('Pilih minimal satu dokumen untuk dicetak.');D('sprint').innerHTML=mbHtml(o);document.body.classList.add('prs');setPage('berkasmb');print()}
 function mbCetakRow(id){const e=bList().find(x=>x.id==id);if(!e)return;if(!e.mb)return mbOpen(id);mbCetak({...e.mb,berkas_no:e.no})}
-function mbSave(cetak){const o=mbGet();if(!o.tgl)return alert('Isi tanggal surat.');if(!o.nop)return alert('Isi NOP objek pajak.');if(!o.nama)return alert('Isi nama pemohon / pemilik baru.');
+function mbSave(cetak){const o=mbLhr(mbGet());if(!o.tgl)return alert('Isi tanggal surat.');if(!o.nop)return alert('Isi NOP objek pajak.');if(!o.nama)return alert('Isi nama pemohon / pemilik baru.');
  try{const nopN=normNop(o.nop),chk=/\d{2}\.\d{2}\.\d{3}\.\d{3}\.\d{3}\.\d{4}-\d/.test(nopN);if(!chk)throw 'Format NOP tidak valid.';o.nop=nopN}catch(e){return alert(e)}
  const base=B.mbid&&bList().find(x=>x.id==B.mbid),th=base?+base.tahun:+db.cur,no=o.berkas_no;if(!no)return alert('Isi nomor berkas.');
  if(bList().some(e=>e.id!=B.mbid&&+e.tahun==th&&String(e.no)==no)&&!confirm('No. berkas '+no+' sudah dipakai pada tahun '+th+'. Tetap simpan?'))return;
@@ -842,7 +845,7 @@ function renderRe(){if(!D('re_t').value)D('re_t').value=TODAY();D('re').innerHTM
 function xlsRe(){if(noX())return;const d=reData(),c=lapCfg(),B=[];for(let i=0;i<Math.max(11,d.L.length);i++){const o=d.L[i],f=i==0;B.push([i+1,o?fdh(o.tgl):'',f?d.tn:'',f?d.tr:'',o?o.n:'',o?o.rp:'',f?d.sn:'',f?d.sr:'',f?d.pc:''])}
 saveX([['REALISASI PENERIMAAN PAJAK BUMI DAN BANGUNAN'],['DESA KADAKAJAYA KECAMATAN TANJUNGSARI KABUPATEN SUMEDANG'],['TAHUN PAJAK '+db.cur],[],['NO','TGL. SETOR','POKOK KETETAPAN - JUMLAH WP','POKOK KETETAPAN - JUMLAH PAJAK TERHUTANG (Rp)','REALISASI - WP','REALISASI - Rp','SISA PAJAK - WP','SISA PAJAK - Rp','KETERANGAN (%)'],...B,['','JUMLAH',d.tn,d.tr,d.wn,d.wr,d.sn,d.sr,d.pc],[],[(c.tempat||'Kadakajaya')+', '+fdl(D('re_t').value)],['KEPALA DESA KADAKAJAYA'],[],[],[c.kades]],`Realisasi_PBB_${db.cur}.xlsx`,'Realisasi '+db.cur)}
 SB.start({module:'pbb',title:'PBB-P2 Desa Kadakajaya',
- collections:[{key:'sp',table:'pbb_sppt',mod:'pbb',rt:1,get:()=>S.sp,set:a=>S.sp=a},{key:'aj',table:'pengajuan',mod:'ptsl',ro:1,get:()=>S.aj,set:a=>S.aj=a},{key:'kl',table:'pbb_kolektor',mod:'pbb',rt:1,get:()=>S.kl,set:a=>S.kl=a},{key:'cf',table:'pbb_pengaturan',mod:'pbb',rt:1,get:()=>S.cf,set:a=>S.cf=a},{key:'sb',table:'pbb_setoran',mod:'pbb',rt:1,get:()=>S.sb,set:a=>S.sb=a},{key:'dh',table:'dhkp',mod:'ptsl',ro:1,get:()=>S.dh,set:a=>S.dh=a}],
+ collections:[{key:'sp',table:'pbb_sppt',mod:'pbb',rt:1,get:()=>S.sp,set:a=>S.sp=a},{key:'aj',table:'pengajuan',mod:'ptsl',ro:1,get:()=>S.aj,set:a=>S.aj=a},{key:'pd',table:'penduduk',mod:'ptsl',ro:1,get:()=>S.pd,set:a=>S.pd=a},{key:'kl',table:'pbb_kolektor',mod:'pbb',rt:1,get:()=>S.kl,set:a=>S.kl=a},{key:'cf',table:'pbb_pengaturan',mod:'pbb',rt:1,get:()=>S.cf,set:a=>S.cf=a},{key:'sb',table:'pbb_setoran',mod:'pbb',rt:1,get:()=>S.sb,set:a=>S.sb=a},{key:'dh',table:'dhkp',mod:'ptsl',ro:1,get:()=>S.dh,set:a=>S.dh=a}],
  onData:()=>{buildPm();init();R()},onReady:()=>{buildPm();init();R()}});
 
 /* ===== INPUT PEMBAYARAN MANUAL (cukup kode blok+nomor) ===== */

@@ -667,7 +667,7 @@ const MBI=['berkas_no','status','ket','no_surat','lamp','tgl','tempat','thn','no
 const MBD=[['d1','Surat Permohonan Mutasi'],['d2','Surat Kuasa'],['d3','SPOP (formulir + sket)'],['d4','Surat Pernyataan Tanah/Bangunan'],['d5','Surat Keterangan Tanah/Bangunan'],['d6','Surat Pernyataan Belum Punya NPWP']];
 let PDX=null;
 const pdAll=()=>{if(PDX)return PDX;try{PDX=JSON.parse(localStorage.getItem(K+'_pend')||'[]')}catch(e){PDX=[]}return PDX};
-const pdIso=v=>{if(v instanceof Date&&!isNaN(v)){const d=new Date(v.getTime()+43200000);return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate())}const t=String(v||'').trim();let m;if(m=t.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/))return m[1]+'-'+pad2(m[2])+'-'+pad2(m[3]);if(m=t.match(/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{4})$/))return m[3]+'-'+pad2(m[2])+'-'+pad2(m[1]);const BI=BLN.map(x=>x.toLowerCase());if(m=t.toLowerCase().match(/(\d{1,2})\s+([a-z]+)\s+(\d{4})/)){const k=BI.findIndex(x=>x.startsWith(m[2].slice(0,3)));if(k>=0)return m[3]+'-'+pad2(k+1)+'-'+pad2(m[1])}return''};
+const pdIso=v=>{if(v instanceof Date&&!isNaN(v)){const d=new Date(v.getTime()+43200000);return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate())}const t=String(v||'').trim();let m;if(m=t.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/))return m[1]+'-'+pad2(m[2])+'-'+pad2(m[3]);if(m=t.match(/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{4})$/))return m[3]+'-'+pad2(m[2])+'-'+pad2(m[1]);if(m=t.match(/^(\d{4})[\/.](\d{1,2})[\/.](\d{1,2})/))return m[1]+'-'+pad2(m[2])+'-'+pad2(m[3]);if(m=t.match(/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2})$/))return(+m[3]>30?'19':'20')+m[3]+'-'+pad2(m[2])+'-'+pad2(m[1]);if(m=t.match(/^\d{4,5}(\.\d+)?$/)){const n=+t;if(n>1000&&n<80000)return pdIso(new Date(Date.UTC(1899,11,30)+n*864e5))}const BI=BLN.map(x=>x.toLowerCase());if(m=t.toLowerCase().match(/(\d{1,2})[\s\-\/.]*([a-z]{3,})[\s\-\/.]*(\d{4}|\d{2})\b/)){const k=BI.findIndex(x=>x.startsWith(m[2].slice(0,3)));if(k>=0)return(m[3].length==2?(+m[3]>30?'19':'20')+m[3]:m[3])+'-'+pad2(k+1)+'-'+pad2(m[1])}if(m=t.match(/(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{4})/))return m[3]+'-'+pad2(m[2])+'-'+pad2(m[1]);return''};
 function pdImp(ev){const f=ev.target.files[0];ev.target.value='';if(!f)return;const rd=new FileReader();rd.onload=()=>{try{const wb=XLSX.read(rd.result,{type:'array',cellDates:true}),ws=wb.Sheets[wb.SheetNames[0]],A=XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:''}),nm=h=>String(h||'').toLowerCase().replace(/[^a-z0-9]/g,''),hi=A.findIndex(r=>r.some(c=>['nik','nonik','nomornik','noktp','nomorktp','ktp'].includes(nm(c))));
  if(hi<0)return alert('Baris judul kolom tidak ditemukan. Pastikan ada kolom “NIK”.');
  const H=A[hi].map(nm),ix=a=>H.findIndex(h=>a.includes(h)),c={nik:ix(['nik','nonik','nomornik','noktp','nomorktp','ktp']),nama:ix(['nama','namalengkap']),tl:ix(['tempatlahir','tmplahir','tempat']),tg:ix(['tanggallahir','tgllahir','tanggal']),ttl:ix(['ttl','tempattanggallahir']),pek:ix(['pekerjaan','jenispekerjaan']),al:ix(['alamat','alamatlengkap','jalan']),rt:ix(['rt']),rw:ix(['rw']),du:ix(['dusun','dukuh','kampung','lingkungan'])},g=(r,i)=>i<0?'':String(r[i]instanceof Date?r[i]:(r[i]??'')).trim();
@@ -679,7 +679,7 @@ function pdImp(ev){const f=ev.target.files[0];ev.target.value='';if(!f)return;co
 function pdClear(){if(!confirm('Hapus data penduduk yang tersimpan di peramban ini?'))return;try{localStorage.removeItem(K+'_pend')}catch(e){}PDX=[];mbPdInfo()}
 function mbPdInfo(){const e=D('mbPd');if(e)e.innerHTML=`Data penduduk: <b>${rp(pdAll().length)}</b> orang (tersimpan di peramban ini). <button class="btn s" onclick="pdin.click()">Impor Excel/CSV</button> ${pdAll().length?'<button class="btn s d" onclick="pdClear()">Hapus</button>':''}`}
 const pdNm=k=>String(k).toLowerCase().replace(/[^a-z0-9]/g,'');
-function pdNorm(x){const a=String(x.al||''),mt=(re)=>{const m=a.match(re);return m?m[1]:''};
+function pdNorm(x){if(x.tl){const t=String(x.tl),d=pdIso(t);if(d){x.tg=x.tg||d;x.tl=t.replace(/\d{1,2}[\s\-\/.]*[A-Za-z0-9]{1,}[\s\-\/.]*\d{2,4}/,'').replace(/[,\s\-\/]+$/,'').replace(/^[,\s]+/,'').trim()}}const a=String(x.al||''),mt=(re)=>{const m=a.match(re);return m?m[1]:''};
  if(!x.rt)x.rt=mt(/\bRT\.?\s*[:\-]?\s*(\d+)/i);
  if(!x.rw)x.rw=mt(/\bRW\.?\s*[:\-]?\s*(\d+)/i);
  if(!x.du){const m=a.match(/\b(?:DUSUN|DSN\.?|DUKUH|KAMPUNG|KP\.?)\s+(.+?)(?=\s+(?:RT|RW|DESA|DS\.|KEL\.|KELURAHAN|KEC\.|KECAMATAN)\b|[,;]|$)/i);if(m)x.du=m[1].trim()}
@@ -690,6 +690,7 @@ function pdFind(nik){const x=pdAll().find(r=>r.nik==nik);if(x)return{...pdNorm({
  const K2=Object.keys(a),pk=re=>{const k=K2.find(k=>re.test(pdNm(k))&&String(a[k]??'').trim()!=='');return k?a[k]:''},o={nik,nama:pk(/^nama(lengkap|wp|pemohon)?$/)||a.nama||'',pek:pk(/pekerjaan/),al:pk(/^alamat/),rt:pk(/^rt$/),rw:pk(/^rw$/),du:pk(/dusun|dukuh|kampung|lingkungan/),src:'data pengajuan PTSL'};
  o.tl=pk(/tempatlahir|tmplahir|tmptlahir|^tempat$|birthplace|^pob$/);o.tg=pdIso(pk(/tanggallahir|tgllahir|tgllhr|birthdate|^dob$/));
  const tt=String(pk(/^ttl$|tempattgllahir|tempattanggallahir/)||'');if(tt&&(!o.tl||!o.tg)){const c=tt.indexOf(',');if(!o.tl)o.tl=c<0?tt.trim():tt.slice(0,c).trim();if(!o.tg)o.tg=pdIso(c<0?'':tt.slice(c+1).trim())}
+ if(!o.tg||!o.tl)K2.filter(k=>/lahir|birth|ttl/.test(pdNm(k))).forEach(k=>{const v=a[k];if(v==null||v==='')return;const d=pdIso(v);if(d){if(!o.tg)o.tg=d}else if(!o.tl&&!/\d{2}/.test(String(v)))o.tl=String(v).trim()});
  if(o.tl&&!o.tg){const c=o.tl.indexOf(',');if(c>0){o.tg=pdIso(o.tl.slice(c+1).trim());o.tl=o.tl.slice(0,c).trim()}}
  return pdNorm(o)}
 function mbNik(el,k){const nik=el.value.replace(/\D/g,'').slice(0,16);el.value=nik;const h=D('mbh_'+k);if(nik.length<16){h.textContent=nik?nik.length+'/16 digit':'';return}const x=pdFind(nik),set=(i,v)=>{if(D('mb_'+i))D('mb_'+i).value=v||''};
@@ -729,7 +730,7 @@ function mbGet(){const o={};MBI.forEach(k=>o[k]=D('mb_'+k).value.trim());o.kuasa
 const V=(v,w)=>String(v==null?'':v).trim()?E(v):`<span class="mbd" style="min-width:${w||40}mm"></span>`;
 const mbRow=(l,v,w,c)=>`<div class="r ${c||''}"><span>${l}</span><span>:</span><span>${V(v,w||60)}</span></div>`;
 const mbAlm=o=>[o.alamat,(o.rt||o.rw)?'RT '+(o.rt||'-')+'/RW '+(o.rw||'-'):'',o.desa?'Desa '+o.desa:'',o.kec?'Kec. '+o.kec:'',o.kab?'Kab. '+o.kab:''].filter(Boolean).join(' ');
-const mbTtl=(a,b)=>[a,b?fdl(b):''].filter(Boolean).join(', ');
+const mbTtl=(a,b)=>(a||b)?[a||'',fdl(b)||'.....................'].join(', '):'';
 const mbBx=(s,n,right)=>{s=String(s||'');if(right)s=s.padStart(n,' ');return'<span class="bxs">'+Array.from({length:n},(_,i)=>`<i>${E((s[i]||'').trim())}</i>`).join('')+'</span>'};
 const mbCb=on=>`<span class="cbx">${on?'X':''}</span>`;
 const mbSig=(a,b)=>`<div class="sg"><div>${a}</div><div>${b}</div></div>`;

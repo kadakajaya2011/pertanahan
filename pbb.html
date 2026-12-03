@@ -749,7 +749,7 @@ const mbTtl=(a,b)=>(a||b)?[a||'',fdl(b)||'.....................'].join(', '):'';
 const mbBx=(s,n,right)=>{s=String(s||'');if(right)s=s.padStart(n,' ');return'<span class="bxs">'+Array.from({length:n},(_,i)=>`<i>${E((s[i]||'').trim())}</i>`).join('')+'</span>'};
 const mbCb=on=>`<span class="cbx">${on?'X':''}</span>`;
 const mbSig=(a,b)=>`<div class="sg"><div>${a}</div><div>${b}</div></div>`;
-function mbP1(o){const al=[o.alasan1||'Terjadi peralihan hak atas tanah dan bangunan karena '+PRL[o.peralihan],o.alasan2,o.alasan3,o.alasan4],ps=o.pokok?`Rp. ${rp(o.pokok)}`:'';const ter=o.pokok?terb(o.pokok):'';
+function mbP1(o){const al=[o.alasan1||'Terjadi peralihan hak atas tanah dan bangunan karena '+PRL[o.peralihan],o.alasan2,o.alasan3,o.alasan4],ps='',ter='';/* PBB terhutang selalu dikosongkan pada cetakan */
  const L=['Surat Kuasa bermaterai Rp. 10.000,- (jika dikuasakan / diwakilkan)','SPOP dan LSPOP yang sudah di isi','Fotocopi KTP / Identitas lain','Foto Surat Tanah dan Bangungunan (Sertifikat/IMB/AJB/Akta Waris/Surat Keterangan Desa)','SPPT Asli Tahun bersangkutan / SPPT induk (jika pecahan-split)','Fotocopi STTS / Bukti lunas tahun terakhir','Fotocopi NPWP / Surat Pernyataan tidak punya NPWP','Fotocopi SSB lembar pertama'];
  return`<div class="mp t1"><div class="rt">${V(o.tempat,30)}, ${V(fdl(o.tgl),40)}</div><div class="hd"><div style="min-width:80mm">${mbRow('Nomor',o.no_surat,40,'w2')}${mbRow('Lampiran',o.lamp,40,'w2')}${mbRow('Perihal','Permohonan Mutasi Tahun '+o.thn,40,'w2')}</div><div>Kepada Yth.<br>Kepala Badan Pendapatan Daerah<br>Kabupaten Sumedang<br>Di Tempat</div></div>
  <div>Yang bertanda tangan dibawah ini, pemohon :</div>${mbRow('Nama',o.nama)}${mbRow('Alamat',mbAlm(o))}

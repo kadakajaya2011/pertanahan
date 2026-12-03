@@ -682,7 +682,7 @@ function pdFind(nik){const x=pdAll().find(r=>r.nik==nik);if(x)return{...x,src:'d
 function mbNik(el,k){const nik=el.value.replace(/\D/g,'').slice(0,16);el.value=nik;const h=D('mbh_'+k);if(nik.length<16){h.textContent=nik?nik.length+'/16 digit':'';return}const x=pdFind(nik),set=(i,v)=>{if(D('mb_'+i))D('mb_'+i).value=v||''};
  if(!x){h.innerHTML='<span class="bad">NIK tidak ditemukan — isi data manual atau impor data penduduk.</span>';return}
  h.textContent='Ditemukan di '+x.src+': '+x.nama;
- const al=[x.du?'Dusun '+x.du:'',x.al].filter(Boolean).join(' ');
+ const al=(x.du?'Dusun '+x.du:x.al||'').toUpperCase();
  if(k=='p'){set('nama',x.nama);set('tl',x.tl);set('tgl_lhr',x.tg);set('pek',x.pek);set('alamat',al);set('rt',x.rt);set('rw',x.rw)}else{set('knama',x.nama);set('ktl',x.tl);set('ktgl',x.tg);set('kalamat',[al,(x.rt||x.rw)?'RT '+(x.rt||'-')+'/RW '+(x.rw||'-'):''].filter(Boolean).join(' '))}}
 function mbFillNop(n){const r=rows().find(x=>x.nop==n),d=S.dh.find(x=>x.nop==n),h=D('mbh_o'),set=(i,v)=>{D('mb_'+i).value=v==null?'':v};
  if(!r&&!d){h.innerHTML=`<span class="bad">NOP tidak ditemukan di DHKP/SPPT tahun ${db.cur} — isi data manual.</span>`;return}

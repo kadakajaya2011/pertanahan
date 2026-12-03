@@ -304,6 +304,7 @@ function printDoc(title,sub,body,land){
  document.body.classList.add('ppr');
  const done=()=>{document.body.classList.remove('ppr');window.removeEventListener('afterprint',done)};
  window.addEventListener('afterprint',done);window.print()}
+const uraCtk=(t,nop)=>{const u=esc(t.uraian||''),k=esc(t.ket||''),n=nop&&t.nop?'NOP '+esc(t.nop):'';return [u,k,n].filter(Boolean).join('<br>')||'-'};
 const tgCtk=()=>{const d=new Date();return String(d.getDate()).padStart(2,'0')+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+d.getFullYear()};
 function prOrg(){
  const R=orgRows();let tm=0,tk=0,tt=0,ts=0;
@@ -312,14 +313,14 @@ function prOrg(){
   `<table><thead><tr><th>No</th><th>Nama</th><th>NIK</th><th>Alamat</th><th>Pengajuan</th><th>Tagihan (Rp)</th><th>Pemasukan (Rp)</th><th>Pengeluaran (Rp)</th><th>Saldo (Rp)</th><th>Kekurangan (Rp)</th><th>Status</th></tr></thead><tbody>${rows}</tbody><tfoot><tr><td colspan="5">JUMLAH</td><td class="n">${nf(tt)}</td><td class="n">${nf(tm)}</td><td class="n">${nf(tk)}</td><td class="n">${tm-tk<0?'-':''}${nf(tm-tk)}</td><td class="n">${nf(ts)}</td><td></td></tr></tfoot></table>`,true)}
 function prKas(){
  const R=kasRows();let tm=0,tk=0;
- const rows=R.map(({t,s},i)=>{const m=t.jenis==='masuk',j=+t.jumlah||0;if(m)tm+=j;else tk+=j;return`<tr><td class="n">${i+1}</td><td>${fd(t.tgl)}</td><td>${esc(t.bukti)}</td><td>${esc(t.nama||'Umum')}</td><td>${esc(t.uraian)}</td><td>${esc(t.kat)}</td><td class="n">${m?nf(j):''}</td><td class="n">${m?'':nf(j)}</td><td class="n">${s<0?'-':''}${nf(s)}</td></tr>`}).join('');
+ const rows=R.map(({t,s},i)=>{const m=t.jenis==='masuk',j=+t.jumlah||0;if(m)tm+=j;else tk+=j;return`<tr><td class="n">${i+1}</td><td>${fd(t.tgl)}</td><td>${esc(t.bukti)}</td><td>${esc(t.nama||'Umum')}</td><td>${uraCtk(t,true)}</td><td>${esc(t.kat)}</td><td class="n">${m?nf(j):''}</td><td class="n">${m?'':nf(j)}</td><td class="n">${s<0?'-':''}${nf(s)}</td></tr>`}).join('');
  printDoc('BUKU KAS PTSL',(K.d1||K.d2?'PERIODE : '+(fd(K.d1)||'awal')+' s/d '+(fd(K.d2)||'akhir')+' &nbsp; ':'')+(K.j?(K.j==='masuk'?'PEMASUKAN':'PENGELUARAN')+' &nbsp; ':'')+(K.kat?'KATEGORI : '+esc(K.kat.toUpperCase())+' &nbsp; ':'')+'per TGL. : '+tgCtk(),
   `<table><thead><tr><th>No</th><th>Tanggal</th><th>No. Bukti</th><th>Orang</th><th>Uraian</th><th>Kategori</th><th>Pemasukan (Rp)</th><th>Pengeluaran (Rp)</th><th>Saldo Kas (Rp)</th></tr></thead><tbody>${rows}</tbody><tfoot><tr><td colspan="6">JUMLAH</td><td class="n">${nf(tm)}</td><td class="n">${nf(tk)}</td><td class="n">${tm-tk<0?'-':''}${nf(tm-tk)}</td></tr></tfoot></table>`,true)}
 function prRek(){printDoc('REKAP KEUANGAN PTSL','per TGL. : '+tgCtk(),rekapHTML(),false)}
 function prKartu(key){
  const p=key===''?D.U:D.map.get(key);if(!p)return;const L=ledger(p.tx);
  const aj=p.aj.map((a,i)=>`<tr><td class="n">${i+1}</td><td>${esc(a.nop)}</td><td>${esc(D.wp.get(a.nop)||'')}</td><td>${esc(a.nub)}</td><td>${esc(yu(a.yuridis))}</td><td>${esc(a.nib)}</td><td>${esc(a.status)}</td></tr>`).join('');
- const lg=L.map(({t,s},i)=>{const m=t.jenis==='masuk';return`<tr><td class="n">${i+1}</td><td>${fd(t.tgl)}</td><td>${esc(t.bukti)}</td><td>${esc(t.uraian)}${t.nop?' (NOP '+esc(t.nop)+')':''}</td><td>${esc(t.kat)}</td><td class="n">${m?nf(t.jumlah):''}</td><td class="n">${m?'':nf(t.jumlah)}</td><td class="n">${s<0?'-':''}${nf(s)}</td></tr>`}).join('');
+ const lg=L.map(({t,s},i)=>{const m=t.jenis==='masuk';return`<tr><td class="n">${i+1}</td><td>${fd(t.tgl)}</td><td>${esc(t.bukti)}</td><td>${uraCtk(t,true)}</td><td>${esc(t.kat)}</td><td class="n">${m?nf(t.jumlah):''}</td><td class="n">${m?'':nf(t.jumlah)}</td><td class="n">${s<0?'-':''}${nf(s)}</td></tr>`}).join('');
  const kv=(a,b)=>`<tr><td>${a}</td><td>: ${b}</td></tr>`;
  printDoc('KARTU KEUANGAN PTSL','per TGL. : '+tgCtk(),
   `<table class="kv"><tbody>${kv('Nama',esc(p.nama))}${p.umum?'':kv('NIK',esc(p.nik)||'-')+kv('Alamat',esc(p.alamat)||'-')+kv('Jumlah pengajuan',p.aj.length)}${p.tagihan==null?'':kv('Tagihan','Rp '+nf(p.tagihan))}${kv('Total pemasukan','Rp '+nf(p.masuk))}${p.sisa==null?'':kv('Kekurangan','Rp '+nf(p.sisa)+' ('+p.sb+')')}${kv('Total pengeluaran','Rp '+nf(p.keluar))}${kv('Saldo',(p.saldo<0?'-':'')+'Rp '+nf(p.saldo))}</tbody></table>

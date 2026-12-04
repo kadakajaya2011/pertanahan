@@ -97,7 +97,7 @@ const bln=ym=>{const[y,m]=ym.split('-');return(MON[+m-1]||m)+' '+y};
 const W=()=>SB.canWrite('ptsl');
 const OUTRX=/\b(desa|des\.|ds\.|kel\.|kelurahan|kec\.|kecamatan|kab\.|kabupaten|kota)(?![a-z])/i;
 function rwKey(a){a=a||'';if(OUTRX.test(a)&&!/kadakajaya/i.test(a))return{gt:1,rw:0};const w=a.match(/RW\.?\s*0*(\d+)/i);return{gt:0,rw:w?+w[1]:999}}
-const DEF={tarif:0,ov:{},katMasuk:['Biaya PTSL','Patok / tanda batas','Materai','Lainnya'],katKeluar:['Materai','Patok / tanda batas','Fotokopi & ATK','Transport / operasional','Lainnya']};
+const DEF={tarif:0,ov:{},dc:{},dn:{},katMasuk:['Biaya PTSL','Patok / tanda batas','Materai','Lainnya'],katKeluar:['Materai','Patok / tanda batas','Fotokopi & ATK','Transport / operasional','Lainnya']};
 const cfg=()=>Object.assign({},DEF,S.kx.find(r=>r.id==='cfg')||{});
 const TRX=()=>S.kx.filter(r=>r.id!=='cfg'&&r.jenis);
 function cfgW(fn){let r=S.kx.find(x=>x.id==='cfg');if(!r){r=JSON.parse(JSON.stringify(Object.assign({id:'cfg'},DEF)));S.kx=S.kx.concat([r])}fn(r);SB.push();render()}
@@ -115,7 +115,9 @@ function build(){
   if(!p){p=mk(k,{nik:k,nama:t.nama||'(tidak dikenal)',orphan:1});P.set(k,p)}
   p.tx.push(t);if(t.jenis==='masuk')p.masuk+=+t.jumlah||0;else p.keluar+=+t.jumlah||0}
  const calc=p=>{const ov=c.ov&&c.ov[p.key];
-  p.tagihan=(ov!=null&&ov!=='')?+ov:(c.tarif>0&&p.aj.length?c.tarif*p.aj.length:null);
+  const base=(ov!=null&&ov!=='')?+ov:(c.tarif>0&&p.aj.length?c.tarif*p.aj.length:null),dc=+(c.dc&&c.dc[p.key])||0;
+  p.tagihanAwal=base;p.diskon=base==null?0:Math.min(dc,base);p.dn=(c.dn&&c.dn[p.key])||'';
+  p.tagihan=base==null?null:base-p.diskon;
   p.saldo=p.masuk-p.keluar;
   p.sisa=p.tagihan==null?null:Math.max(0,p.tagihan-p.masuk);
   p.sb=p.tagihan==null?'':p.tagihan===0?'Bebas':p.masuk>=p.tagihan?'Lunas':p.masuk>0?'Kurang':'Belum bayar'};
@@ -234,14 +236,14 @@ function fmtNum(el){const d=el.value.replace(/\D/g,'');el.value=d?(+d).toLocaleS
 function detail(){
  const p=DK===''?D.U:D.map.get(DK);const mo=$('#m');
  if(!p){DK=null;mo.classList.remove('on');return}
- const w=W(),L=ledger(p.tx),sc=$('#card').scrollTop,c=cfg(),hasOv=c.ov&&c.ov[p.key]!=null&&c.ov[p.key]!=='';
+ const w=W(),L=ledger(p.tx),sc=$('#card').scrollTop,c=cfg(),hasOv=c.ov&&c.ov[p.key]!=null&&c.ov[p.key]!=='',hasDc=c.dc&&+c.dc[p.key]>0;
  const ajRows=p.aj.map((a,i)=>`<tr><td class="n">${i+1}</td><td>${esc(a.nop)}</td><td>${esc(D.wp.get(a.nop)||'-')}</td><td>${esc(a.nub)}</td><td>${esc(yu(a.yuridis))}</td><td>${esc(a.nib)}</td><td>${esc(a.status)}</td></tr>`).join('');
  const lg=L.map(({t,s},i)=>{const m=t.jenis==='masuk';return`<tr><td class="n mut">${i+1}</td><td>${fd(t.tgl)}</td><td>${esc(t.bukti)}</td><td style="white-space:normal;min-width:170px">${esc(t.uraian)}${t.nop?`<br><small class="mut">NOP ${esc(t.nop)}</small>`:''}</td><td>${esc(t.kat)}</td><td class="n pos">${m?nf(t.jumlah):''}</td><td class="n neg">${m?'':nf(t.jumlah)}</td><td class="n ${sg(s)}">${s<0?'−':''}${nf(s)}</td><td>${w?`<button class="btn s" data-a="edit" data-id="${t.id}">Ubah</button> <button class="btn s d" data-a="del" data-id="${t.id}">Hapus</button>`:''}</td></tr>`}).join('');
  $('#card').innerHTML=`<div class="row"><div style="flex:1;min-width:200px"><h3 style="margin:0">${esc(p.nama)}</h3><div class="mut">${p.umum?'Pemasukan/pengeluaran yang tidak terkait satu orang':`NIK ${esc(p.nik)||'-'} · ${esc(p.alamat)||'alamat belum ada'}`}</div></div>
   ${w?`<button class="btn in" data-a="add" data-j="masuk" data-k="${esc(p.key)}" data-lock="1">+ Pemasukan</button><button class="btn out" data-a="add" data-j="keluar" data-k="${esc(p.key)}" data-lock="1">+ Pengeluaran</button>`:''}
   <button class="btn" data-a="prKartu" data-k="${esc(p.key)}">Cetak kartu</button><button class="btn" data-a="close">Tutup</button></div>
- <div class="sg"><div><small>Tagihan</small><b>${p.tagihan==null?'-':rp(p.tagihan)}</b></div><div><small>Pemasukan</small><b class="pos">${rp(p.masuk)}</b></div><div><small>Kekurangan</small><b class="${p.sisa?'neg':''}">${p.sisa==null?'-':rp(p.sisa)}</b></div><div><small>Pengeluaran</small><b class="neg">${rp(p.keluar)}</b></div><div><small>Saldo</small><b class="${sg(p.saldo)}">${rp(p.saldo)}</b></div><div><small>Status</small><b>${p.sb||'-'}</b></div></div>
- ${p.umum||p.orphan?'':`<div class="row" style="margin-bottom:6px"><label style="margin:0">Tagihan khusus (Rp)</label><input id="dv_ov" inputmode="numeric" style="width:150px" placeholder="ikut tarif standar" value="${hasOv?nf(c.ov[p.key]):''}" oninput="fmtNum(this)" ${w?'':'disabled'}>${w?`<button class="btn s" data-a="saveOv" data-k="${esc(p.key)}">Simpan</button>`:''}<span class="hint">Kosongkan untuk memakai tarif standar × ${p.aj.length} pengajuan. Isi 0 bila dibebaskan.</span></div>`}
+ <div class="sg"><div><small>Tagihan${p.diskon?' (setelah diskon)':''}</small><b>${p.tagihan==null?'-':rp(p.tagihan)}</b>${p.diskon?`<small>Awal ${rp(p.tagihanAwal)} − diskon ${rp(p.diskon)}</small>`:''}</div><div><small>Pemasukan</small><b class="pos">${rp(p.masuk)}</b></div><div><small>Kekurangan</small><b class="${p.sisa?'neg':''}">${p.sisa==null?'-':rp(p.sisa)}</b></div><div><small>Pengeluaran</small><b class="neg">${rp(p.keluar)}</b></div><div><small>Saldo</small><b class="${sg(p.saldo)}">${rp(p.saldo)}</b></div><div><small>Status</small><b>${p.sb||'-'}</b></div></div>
+ ${p.umum||p.orphan?'':`<div class="row" style="margin-bottom:6px"><label style="margin:0">Tagihan khusus (Rp)</label><input id="dv_ov" inputmode="numeric" style="width:150px" placeholder="ikut tarif standar" value="${hasOv?nf(c.ov[p.key]):''}" oninput="fmtNum(this)" ${w?'':'disabled'}>${w?`<button class="btn s" data-a="saveOv" data-k="${esc(p.key)}">Simpan</button>`:''}<label style="margin:0">Diskon / pengurangan (Rp)</label><input id="dv_dc" inputmode="numeric" style="width:130px" placeholder="0" value="${hasDc?nf(c.dc[p.key]):''}" oninput="fmtNum(this)" ${w?'':'disabled'}><input id="dv_dn" style="width:170px" placeholder="alasan (opsional)" value="${esc((c.dn&&c.dn[p.key])||'')}" ${w?'':'disabled'}><span class="hint">Kosongkan tagihan khusus untuk memakai tarif standar × ${p.aj.length} pengajuan. Isi 0 bila dibebaskan. Diskon mengurangi tagihan tersebut.</span></div>`}
  ${p.aj.length?`<div class="sec">Pengajuan PTSL (${p.aj.length})</div><div class="tw" style="overflow:auto"><table><thead><tr><th class="n">No</th><th>NOP</th><th>Nama WP</th><th>NUB</th><th>Yuridis</th><th>NIB</th><th>Status</th></tr></thead><tbody>${ajRows}</tbody></table></div>`:''}
  <div class="sec">Catatan keuangan (${L.length})</div>
  ${L.length?`<div class="tw" style="overflow:auto"><table><thead><tr><th class="n">No</th><th>Tanggal</th><th>No. Bukti</th><th>Uraian</th><th>Kategori</th><th class="n">Masuk (Rp)</th><th class="n">Keluar (Rp)</th><th class="n">Saldo (Rp)</th><th></th></tr></thead><tbody>${lg}</tbody></table></div>`:'<div class="empty">Belum ada catatan untuk orang ini.</div>'}`;
@@ -323,7 +325,7 @@ function prKartu(key){
  const lg=L.map(({t,s},i)=>{const m=t.jenis==='masuk';return`<tr><td class="n">${i+1}</td><td>${fd(t.tgl)}</td><td>${esc(t.bukti)}</td><td>${uraCtk(t,true)}</td><td>${esc(t.kat)}</td><td class="n">${m?nf(t.jumlah):''}</td><td class="n">${m?'':nf(t.jumlah)}</td><td class="n">${s<0?'-':''}${nf(s)}</td></tr>`}).join('');
  const kv=(a,b)=>`<tr><td>${a}</td><td>: ${b}</td></tr>`;
  printDoc('KARTU KEUANGAN PTSL','per TGL. : '+tgCtk(),
-  `<table class="kv"><tbody>${kv('Nama',esc(p.nama))}${p.umum?'':kv('NIK',esc(p.nik)||'-')+kv('Alamat',esc(p.alamat)||'-')+kv('Jumlah pengajuan',p.aj.length)}${p.tagihan==null?'':kv('Tagihan','Rp '+nf(p.tagihan))}${kv('Total pemasukan','Rp '+nf(p.masuk))}${p.sisa==null?'':kv('Kekurangan','Rp '+nf(p.sisa)+' ('+p.sb+')')}${kv('Total pengeluaran','Rp '+nf(p.keluar))}${kv('Saldo',(p.saldo<0?'-':'')+'Rp '+nf(p.saldo))}</tbody></table>
+  `<table class="kv"><tbody>${kv('Nama',esc(p.nama))}${p.umum?'':kv('NIK',esc(p.nik)||'-')+kv('Alamat',esc(p.alamat)||'-')+kv('Jumlah pengajuan',p.aj.length)}${p.tagihan==null?'':(p.diskon?kv('Tagihan awal','Rp '+nf(p.tagihanAwal))+kv('Diskon / pengurangan','- Rp '+nf(p.diskon)+(p.dn?' ('+esc(p.dn)+')':''))+kv('Tagihan setelah diskon','Rp '+nf(p.tagihan)):kv('Tagihan','Rp '+nf(p.tagihan)))}${kv('Total pemasukan','Rp '+nf(p.masuk))}${p.sisa==null?'':kv('Kekurangan','Rp '+nf(p.sisa)+' ('+p.sb+')')}${kv('Total pengeluaran','Rp '+nf(p.keluar))}${kv('Saldo',(p.saldo<0?'-':'')+'Rp '+nf(p.saldo))}</tbody></table>
   ${p.aj.length?`<h3>Pengajuan PTSL</h3><table><thead><tr><th>No</th><th>NOP</th><th>Nama WP</th><th>NUB</th><th>Yuridis</th><th>NIB</th><th>Status</th></tr></thead><tbody>${aj}</tbody></table>`:''}
   <h3>Rincian pemasukan &amp; pengeluaran</h3><table><thead><tr><th>No</th><th>Tanggal</th><th>No. Bukti</th><th>Uraian</th><th>Kategori</th><th>Masuk (Rp)</th><th>Keluar (Rp)</th><th>Saldo (Rp)</th></tr></thead><tbody>${lg||'<tr><td colspan="8">Belum ada catatan.</td></tr>'}</tbody><tfoot><tr><td colspan="5">JUMLAH</td><td class="n">${nf(p.masuk)}</td><td class="n">${nf(p.keluar)}</td><td class="n">${p.saldo<0?'-':''}${nf(p.saldo)}</td></tr></tfoot></table>`,false)}
 
@@ -340,7 +342,7 @@ document.addEventListener('click',e=>{
  else if(a==='del')delTrx(d.id)
  else if(a==='saveTrx')saveTrx()
  else if(a==='saveCfg')saveCfg()
- else if(a==='saveOv'){const v=($('#dv_ov').value||'').replace(/\D/g,''),k=d.k;cfgW(r=>{r.ov=r.ov||{};if(v==='')delete r.ov[k];else r.ov[k]=+v})}
+ else if(a==='saveOv'){const v=($('#dv_ov').value||'').replace(/\D/g,''),k=d.k;const dv=($('#dv_dc').value||'').replace(/\D/g,''),dn=($('#dv_dn').value||'').trim();cfgW(r=>{r.ov=r.ov||{};r.dc=r.dc||{};r.dn=r.dn||{};if(v==='')delete r.ov[k];else r.ov[k]=+v;if(dv===''||+dv===0){delete r.dc[k];delete r.dn[k]}else{r.dc[k]=+dv;if(dn)r.dn[k]=dn;else delete r.dn[k]}})}
  else if(a==='prOrg')prOrg();else if(a==='prKas')prKas();else if(a==='prRek')prRek();else if(a==='prKartu')prKartu(d.k)
  else if(a==='csvOrg'){const R=orgRows();dl('keuangan-ptsl-per-orang.csv',csv([['No','Nama','NIK','Alamat','Jumlah Pengajuan','Tagihan','Pemasukan','Pengeluaran','Saldo','Kekurangan','Status'],...R.map((p,i)=>[i+1,p.nama,p.nik,p.alamat,p.aj.length,p.tagihan??'',p.masuk,p.keluar,p.saldo,p.sisa??'',p.sb])]))}
  else if(a==='csvKas'){const R=kasRows();dl('buku-kas-ptsl.csv',csv([['No','Tanggal','No Bukti','Nama','NIK','NOP','Uraian','Kategori','Pemasukan','Pengeluaran','Saldo Kas','Keterangan'],...R.map(({t,s},i)=>[i+1,t.tgl,t.bukti,t.nama||'Umum',t.nik&&!/^ID-/.test(t.nik)?t.nik:'',t.nop,t.uraian,t.kat,t.jenis==='masuk'?t.jumlah:'',t.jenis==='keluar'?t.jumlah:'',s,t.ket])]))}

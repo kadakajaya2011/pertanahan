@@ -61,7 +61,7 @@ body.prk .rk{height:100%!important}
 .pbpg{position:relative;width:794px;height:1122px;overflow:hidden;background:#fff;flex:none}
 .pbbg{position:absolute;left:0;top:0;width:794px;height:1123px;opacity:.9}
 .pbin{position:absolute;left:0;top:0;width:794px;height:1122px}
-.pbt{position:absolute;white-space:nowrap;font-family:Arial,Helvetica,sans-serif;line-height:1;color:#000}
+.pbt{position:absolute;white-space:nowrap;font-family:'Monotype Corsiva','Apple Chancery','URW Chancery L','Z003','Lucida Calligraphy',cursive;line-height:1;color:#000}
 .pbck{position:absolute;overflow:visible}
 .pbv .pbt{color:#1d4ed8}.pbv .pbck{stroke:#1d4ed8}.pbck{stroke:#000}
 .pbv .pbpg{box-shadow:0 2px 10px #0006}
@@ -604,29 +604,23 @@ const PBL={1:'Formulir Pendaftaran',2:'Pernyataan Fisik',4:'Riwayat Tanah',5:'Ta
 const PBP=Object.keys(PBL).map(Number);
 /* posisi cetak: [hal,kunci,x,y(garis titik),lebar,fs] ; centang: [hal,kunci,cx,cy,'c'] (koordinat px pada kertas A4 794x1123) */
 const POS=[
-[1,'telp',246,255.5,225],[1,'letak',218,498.3,280],[1,'tgljb',466,642.7,110],[1,'ket3b',268,660.3,360],[1,'ket3c',268,678,360],[1,'ket8',150,770,480],
-[1,'k1',675,587.2,'c'],[1,'k2',674.8,604.2,'c'],[1,'k3a',674.2,638.2,'c'],[1,'k3b',674.2,655.2,'c'],[1,'k3c',674.2,672.5,'c'],[1,'k4',674,690,'c'],[1,'k5',674,707.8,'c'],[1,'k6',674,725.8,'c'],[1,'k7',674,744,'c'],[1,'k8',674.2,763,'c'],
-[2,'cno',598,380.8,72],[2,'persil',168,406.9,90],[2,'jalan',302,429,300],[2,'luasr',312,527.5,36],[2,'bu',224,585.5,205],[2,'bt',224,613,205],[2,'bs',224,640,205],[2,'bb',224,668,205],[2,'sejak',540,694.8,36],[2,'njop',190,966.3,190],
+[1,'letak',218,498.3,280],
+[1,'k1',675,587.2,'c'],[1,'k2',674.8,604.2,'c'],[1,'k4',674,690,'c'],[1,'k7',674,744,'c'],
+[2,'cno',598,380.8,72],[2,'persil',168,406.9,90],[2,'jalan',302,429,300],[2,'luasr',312,527.5,36],[2,'bu',224,585.5,205],[2,'bt',224,613,205],[2,'bs',224,640,205],[2,'bb',224,668,205],[2,'sejak',540,694.8,36],
 [4,'nomorsk',388,200.5,170],[4,'cno',624,259,14,9],[4,'persil',175,277.5,50],[4,'luas',272,277.5,52],[4,'sppt4',603,276,58,10],[4,'atasnama',197,296.5,250],[4,'cnama',215,371.8,190],[4,'letak',400,410.2,56,10],
 [4,'bu',258,480.7,205],[4,'bt',258,503.6,205],[4,'bs',258,526.4,205],[4,'bb',258,549.2,205],
 [4,'r1nama',462,602.4,142],[4,'r1c',153,618.4,155],
 [4,'r2tgl',205,635.6,120],[4,'r2ke',400,636,182],[4,'r2dasar',150,653,150],[4,'r2c',446,653.5,122],
 [4,'r3tgl',205,670.5,120],[4,'r3ke',402,670.5,180],[4,'r3dasar',150,688.5,190],[4,'r3c',486,689,82],
-[4,'r4tgl',205,706.5,120],[4,'r4ke',402,706.5,180],[4,'r4dasar',150,725,150],[4,'r4c',454,725,113],
 [5,'cno',402,321.2,105],[5,'persil',545,321.3,40],[5,'luas',632,322,16,9],[5,'tgljb',522,359.2,128],
 [5,'tu',196,777,140],[5,'tt',196,834,140],[5,'ts',196,890,140],[5,'tb',196,945,140],
 [7,'cno',545,277,32],[7,'persil',385,270,85],[7,'luas',601,277,26],[7,'tgljb',208,322,100],[7,'selisih',655,373.5,45],[7,'terbilang',83,400,235],
 [7,'tu',272,880.3,280],[7,'tt',272,919,280],[7,'ts',272,957,280],[7,'tb',272,995,280],
-[8,'nib',362,112,70,12],[8,'jalan',232,225,200],[8,'rtrw',520,225,100],[8,'tglbeli',385,786,100],[8,'tglpf',630,997,90],
-[9,'hma',556.5,616,'c'],[9,'pk_kantor',557,67,128],[9,'pk_thn',500,82,200],[9,'sp_kantor',557,170,128],[9,'sp_thn',500,184,200],
+[8,'nib',362,112,70,12],[8,'jalan',232,225,200],
+[9,'hma',556.5,616,'c'],
 [9,'t3a_thn',232,295.3,26],[9,'t3a_oleh',396,296,250],
 [9,'b1_thn',297,312,34],[9,'b1_oleh',461,312.3,70],[9,'b1_cara',161,333.3,150],
 [9,'b2_thn',297,357,34],[9,'b2_oleh',454,358,75],[9,'b2_cara',160,378.1,150],
-[9,'b3_thn',296,399,34],[9,'b3_oleh',450,399,50],[9,'b3_cara',624,398.5,60],
-[9,'u_sawah',392,420.8,'c'],[9,'u_ladang',461.5,421.2,'c'],[9,'u_kebun',526.8,420.8,'c'],[9,'u_kolam',620,418.5,'c'],[9,'u_perumahan',412.8,440.8,'c'],
-[9,'u_industri',399.8,460.2,'c'],[9,'u_perkebunan',495.8,460.8,'c'],[9,'u_pengembang',645.8,457.8,'c'],[9,'u_lapangan',451,480.5,'c'],[9,'u_ternak',601.5,479,'c'],[9,'ulain',394,504.9,100],
-[9,'b_hunian',341.5,534,'c'],[9,'b_gudang',414,534,'c'],[9,'b_kantor',481,535,'c'],[9,'b_bengkel',553.8,534.2,'c'],[9,'b_toko',612,534,'c'],
-[9,'b_pagar',273.8,553.8,'c'],[9,'b_ibadah',385.8,553.5,'c'],[9,'blain',465,562.3,80],[9,'b_tidak',284.2,572.2,'c'],
 [10,'hma10',386.7,393.3,'c'],
 [13,'nama13',285,167.5,205],[13,'tgllhr',388,186.4,100],[13,'umur',545,186.4,22],[13,'pek13',285,200,240],[13,'adusun',325,218.9,130],[13,'art',549,219.8,15],[13,'arw',640,219.8,15],
 [13,'sejak',243,299.9,40],[13,'dari',340,319.7,100],[13,'cno',440,336.8,50],[13,'persil',612,336.8,65],[13,'sppt13',250,348.5,65],[13,'luasr',275,369.3,40],[13,'terbilang',455,369.3,290],
@@ -634,31 +628,40 @@ const POS=[
 ];
 /* skema formulir isian */
 const PBS=[
-{g:'Data bidang tanah (dipakai di banyak halaman)',f:[['telp','No. Telepon pemohon'],['letak','Letak/Blok tanah','f'],['jalan','Jalan/Dusun/RT/RW','f'],['cno','No. Girik/Kohir/Kikitir (C)'],['persil','No. Persil'],['luas','Luas menurut Letter C ± (m²)'],['luasr','Luas sebenarnya / hasil ukur (m²) — hal. 2 & 13'],['nib','NIB (hal. 8)'],['sejak','Dikuasai sejak tahun'],['tgljb','Tgl. Surat Pernyataan Jual Beli/Hibah'],['njop','NJOP Rp'],['nomorsk','Nomor Surat Ket. Riwayat Tanah (…/2026)'],['sppt4','No. SPPT (blok.urut)'],['atasnama','Atas nama SPPT/WP','f'],['cnama','Atas nama di Buku Induk C','f']]},
+{g:'Data bidang tanah (dipakai di banyak halaman)',f:[['letak','Letak/Blok tanah','f'],['jalan','Jalan/Dusun','f'],['cno','No. Girik/Kohir/Kikitir (C)'],['persil','No. Persil'],['luas','Luas menurut Letter C ± (m²)'],['luasr','Luas sebenarnya / hasil ukur (m²) — hal. 2 & 13'],['sejak','Dikuasai sejak tahun'],['tgljb','Tgl. Surat Pernyataan Jual Beli/Hibah'],['nomorsk','Nomor Surat Ket. Riwayat Tanah (…/2026)'],['sppt4','No. SPPT (blok-urut)'],['atasnama','Atas nama SPPT/WP','f'],['cnama','Atas nama di Buku Induk C','f'],['nib','NIB (hal. 8)']]},
 {g:'Batas-batas (uraian)',f:[['bu','Utara','f'],['bt','Timur','f'],['bs','Selatan','f'],['bb','Barat','f']]},
 {g:'Pemilik tanah berbatasan (nama)',f:[['tu','Utara'],['tt','Timur'],['ts','Selatan'],['tb','Barat']]},
-{g:'Lampiran Formulir (hal. 1)',f:[['k1','Foto copy KTP','ck'],['k2','Foto copy KK','ck'],['k3a','Alas hak: Surat Pernyataan Jual Beli/Hibah','ck'],['k3b','Alas hak: Surat Keterangan','ck'],['ket3b','Isi baris Surat Keterangan','f'],['k3c','Alas hak lainnya','ck'],['ket3c','Isi baris alas hak lainnya','f'],['k4','SPPT PBB tahun berjalan','ck'],['k5','Bukti BPHTB / Surat Pernyataan BPHTB terhutang','ck'],['k6','Bukti PPh / Surat Pernyataan PPh terhutang','ck'],['k7','Surat Pernyataan Jual Beli/Hibah','ck'],['k8','Lainnya (no. 8)','ck'],['ket8','Isi baris no. 8','f']]},
-{g:'Riwayat tanah (hal. Surat Ket. Riwayat Tanah)',f:[['r1nama','1. Tercatat atas nama (24-09-1960)','f'],['r1c','   No. C'],['r2tgl','2. Tanggal'],['r2ke','   Beralih ke'],['r2dasar','   Berdasarkan'],['r2c','   Menjadi C No'],['r3tgl','3. Tanggal'],['r3ke','   Beralih ke'],['r3dasar','   Berdasarkan'],['r3c','   Menjadi C No'],['r4tgl','4. Tanggal'],['r4ke','   Beralih ke'],['r4dasar','   Berdasarkan'],['r4c','   Menjadi C No']]},
-{g:'Kelebihan/Kekurangan luas (hal. 7)',f:[['selisih','Kelebihan/kekurangan luas (m²) — isi luas sebenarnya'],['terbilang','Terbilang luas sebenarnya (hal. 7 & 13)','f']]},
-{g:'Risalah Data Yuridis (hal. 8)',f:[['rtrw','RT/RW'],['tglbeli','Tgl. pembelian'],['tglpf','Tgl. Surat Pernyataan Penguasaan Fisik']]},
-{g:'Bukti perpajakan (hal. 9)',f:[['pk_kantor','Patok D/Letter C: kantor penerbit'],['pk_thn','   Tahun/tanggal'],['sp_kantor','SPPT/PBB: kantor penerbit'],['sp_thn','   Tahun/tanggal']]},
-{g:'Kenyataan penguasaan (hal. 9)',f:[['t3a_thn','Pada tahun'],['t3a_oleh','Dikuasai/dimiliki oleh','f'],['b1_thn','Berikutnya (1) tahun'],['b1_oleh','   oleh'],['b1_cara','   diperoleh dengan cara','f'],['b2_thn','Berikutnya (2) tahun'],['b2_oleh','   oleh'],['b2_cara','   diperoleh dengan cara','f'],['b3_thn','Berikutnya (3) tahun'],['b3_oleh','   oleh'],['b3_cara','   diperoleh dengan cara','f']]},
-{g:'Penggunaan tanah (hal. 9)',f:[['u_sawah','Sawah','ck'],['u_ladang','Ladang','ck'],['u_kebun','Kebun','ck'],['u_kolam','Kolam ikan','ck'],['u_perumahan','Perumahan','ck'],['u_industri','Industri','ck'],['u_perkebunan','Perkebunan','ck'],['u_pengembang','Dikelola pengembang','ck'],['u_lapangan','Lapangan umum','ck'],['u_ternak','Pengembalaan ternak','ck'],['ulain','Lain-lain (sebutkan)','f']]},
-{g:'Bangunan di atas tanah (hal. 9)',f:[['b_hunian','Rumah hunian','ck'],['b_gudang','Gudang','ck'],['b_kantor','Kantor','ck'],['b_bengkel','Bengkel','ck'],['b_toko','Toko','ck'],['b_pagar','Pagar','ck'],['b_ibadah','Rumah ibadah','ck'],['blain','Lain-lain (sebutkan)','f'],['b_tidak','Tidak ada bangunan','ck']]},
+{g:'Lampiran Formulir (hal. 1)',f:[['k1','Foto copy KTP','ck'],['k2','Foto copy KK','ck'],['k4','SPPT PBB tahun berjalan','ck'],['k7','Surat Pernyataan Jual Beli/Hibah','ck']]},
+{g:'Riwayat tanah (hal. 4)',f:[['r1nama','1. Tercatat atas nama (24-09-1960)','f'],['r1c','   No. C'],['r2tgl','2. Tanggal'],['r2ke','   Beralih ke'],['r2dasar','   Berdasarkan'],['r2c','   Menjadi C No'],['r3tgl','3. Tanggal'],['r3ke','   Beralih ke'],['r3dasar','   Berdasarkan'],['r3c','   Menjadi C No']]},
+{g:'Kelebihan/Kekurangan luas (hal. 7) — otomatis dari luas sebenarnya bila kosong',f:[['selisih','Kelebihan/kekurangan luas (m²)'],['terbilang','Terbilang (meter persegi)','f']]},
+{g:'Kenyataan penguasaan (hal. 9)',f:[['t3a_thn','Pada tahun'],['t3a_oleh','Dikuasai/dimiliki oleh','f'],['b1_thn','Berikutnya (1) tahun'],['b1_oleh','   oleh'],['b1_cara','   diperoleh dengan cara','f'],['b2_thn','Berikutnya (2) tahun'],['b2_oleh','   oleh'],['b2_cara','   diperoleh dengan cara','f']]},
 {g:'Status tanah (hal. 9 & 10)',f:[['hma','Hak Milik Adat (hal. 9)','ck'],['hma10','Bekas tanah adat perorangan: HMA (hal. 10)','ck']]},
 {g:'Surat Pernyataan Jual Beli/Hibah (hal. 13)',f:[['nama13','Nama','f'],['tgllhr','Tgl. lahir (mis. 11/11/1979)'],['umur','Umur (tahun)'],['pek13','Pekerjaan','f'],['adusun','Dusun (alamat pemohon)'],['art','RT'],['arw','RW'],['dari','Menerima/membeli dari'],['sppt13','No. SPPT (setelah 32.13.030.025-)'],['blok13','Terletak di Blok'],['dusunb','Dusun (letak tanah)'],['tgl13','Tanggal pembuatan (mis. 13/10/)']]},
 {g:'Sketsa bidang tanah (hal. 6)',f:[['sk_sisi','Jalan/akses di sisi','sel'],['sk_jalan','Nama jalan/akses','f'],['sk_lm','Patokan (masjid, jembatan, sungai, dll.)','f'],['sk_pl','Ukuran bidang (mis. 20 x 12 m)','f']]}
 ];
 const titleBl=b=>String(b||'').replace(/^BL\.?\s*/i,'Blok ').toLowerCase().replace(/\b\w/g,c=>c.toUpperCase());
-function pbDef(r){const dh=S.dh.find(x=>x.nop==r.nop)||{},lt=titleBl(dh.blok),m=String(r.alamat||'').match(/RT\.?\s*0*(\d+).*RW\.?\s*0*(\d+)/i),wp=wpOf(r);
- const k=kodeOf(r);
- return {letak:lt,jalan:lt,luas:r.luas?String(r.luas):'',atasnama:wp=='-'?'':wp,cnama:wp=='-'?'':wp,sppt4:k.length==7?k.slice(0,3)+'.'+k.slice(3):'',rtrw:m?String(m[1]).padStart(3,'0')+'/'+String(m[2]).padStart(3,'0'):'',
-  k1:1,k2:1,k4:1,k7:1,hma:1,hma10:1,pk_kantor:'',sp_kantor:'',sp_thn:'',sk_sisi:'Selatan',nib:r.nib||'',nama13:r.nama||'',pek13:r.pekerjaan||'',
-  tgllhr:r.tgl?fd(String(r.tgl)).replace(/-/g,'/'):'',umur:(r.tgl&&/^\d{4}-/.test(r.tgl))?String(Math.floor((Date.now()-new Date(r.tgl))/31557600000)):'',
-  adusun:((String(r.alamat||'').match(/Dusun\s+(.+?)\s+RT/i)||[])[1])||'',art:m?String(m[1]).padStart(2,'0'):'',arw:m?String(m[2]).padStart(2,'0'):'',
-  blok13:lt.replace(/^Blok\s+/i,''),dusunb:lt.replace(/^Blok\s+/i,''),sppt13:k.length==7?k.slice(0,3)+'-'+k.slice(3):''}}
+const pbFd=d=>{d=String(d||'');if(/^\d{4}-\d{2}-\d{2}/.test(d)){const[a,b,c]=d.slice(0,10).split('-');return c+'/'+b+'/'+a}return d.replace(/-/g,'/')};
+const pbTc=s=>String(s||'').toLowerCase().replace(/\b\w/g,c=>c.toUpperCase());
+const pbDt=d=>{d=String(d||'');let m=d.match(/^(\d{4})-(\d{2})-(\d{2})/);if(m)return new Date(+m[1],m[2]-1,+m[3]);m=d.match(/^(\d{1,2})[-\/](\d{1,2})[-\/](\d{4})/);return m?new Date(+m[3],m[2]-1,+m[1]):null};
+function pbTerb(n){n=Math.floor(+String(n).replace(/\D/g,'')||0);const s=['','Satu','Dua','Tiga','Empat','Lima','Enam','Tujuh','Delapan','Sembilan','Sepuluh','Sebelas'];
+ const f=n=>{if(n<12)return s[n];if(n<20)return f(n-10)+' Belas';if(n<100)return f(Math.floor(n/10))+' Puluh'+(n%10?' '+f(n%10):'');if(n<200)return 'Seratus'+(n%100?' '+f(n%100):'');if(n<1000)return f(Math.floor(n/100))+' Ratus'+(n%100?' '+f(n%100):'');if(n<2000)return 'Seribu'+(n%1000?' '+f(n%1000):'');if(n<1e6)return f(Math.floor(n/1000))+' Ribu'+(n%1000?' '+f(n%1000):'');return String(n)};return n?f(n):''}
+function pbAutoC(a){if(!S.lc||!S.lc.length)return null;const nm=new Set([pbNorm(a.nama),pbNorm(wpOf(a))].filter(Boolean));
+ let c=S.lc.find(x=>nm.has(pbNorm(x.atasNama)));if(!c){const ids=new Set((S.lm||[]).filter(m=>nm.has(pbNorm(m.kepada))).map(m=>m.cId));c=S.lc.find(x=>ids.has(x.id))}return c||null}
+function pbCData(c,rowId){const rows=pbRows(c),row=rows.find(x=>x.id==rowId)||rows[0],ms=(S.lm||[]).filter(m=>m.cId==c.id).sort((a,b)=>String(a.tanggal||'').localeCompare(String(b.tanggal||''))),o={};
+ o.cno=c.kohir||'';if(row){o.persil=[row.persil,row.kelasDesa].filter(Boolean).join('/');o.luas=row.luas?String(row.luas):''}
+ const r1=(ms[0]&&ms[0].dari)||c.atasNama||'';o.r1nama=r1;o.r1c=c.kohir||'';o.cnama=r1;o.t3a_oleh=r1;o.t3a_thn='1960';
+ for(let n=1;n<=3;n++){o['r'+n+'tgl']=o['r'+n+'ke']=o['r'+n+'dasar']=o['r'+n+'c']='';if(n<3)o['b'+n+'_thn']=o['b'+n+'_oleh']=o['b'+n+'_cara']=''}
+ ms.slice(-2).forEach((m,i)=>{const n=i+2,b=i+1;o['r'+n+'tgl']=pbFd(m.tanggal);o['r'+n+'ke']=m.kepada||'';o['r'+n+'dasar']=pbTc(m.jenis||'');o['r'+n+'c']=c.kohir||'';
+  o['b'+b+'_thn']=String(m.tanggal||'').slice(0,4);o['b'+b+'_oleh']=m.kepada||'';o['b'+b+'_cara']=pbTc(m.jenis||'')});
+ const l=ms[ms.length-1];if(l){o.tgljb=pbFd(l.tanggal);o.sejak=String(l.tanggal||'').slice(0,4);o.dari=l.dari||''}return o}
+function pbDef(r){const dh=S.dh.find(x=>x.nop==r.nop)||{},lt=titleBl(dh.blok),wp=wpOf(r),k=kodeOf(r),pd=(S.pd||[]).find(x=>x.nik==r.nik)||{},
+ tg=r.tgl||pd.tgl||'',pk=r.pekerjaan||pd.pekerjaan||'',al=String(r.alamat||pd.alamat||''),m=al.match(/RT\.?\s*0*(\d+).*RW\.?\s*0*(\d+)/i),bd=pbDt(tg),n=new Date(),
+ um=bd?String(n.getFullYear()-bd.getFullYear()-(n<new Date(n.getFullYear(),bd.getMonth(),bd.getDate())?1:0)):'',bl=lt.replace(/^Blok\s+/i,''),sp=k.length==7?k.slice(0,3)+'-'+k.slice(3):'';
+ const f={letak:lt,jalan:lt,luasr:r.luas?String(r.luas):'',atasnama:wp=='-'?'':wp,sppt4:sp,sppt13:sp,nib:r.nib||'',k1:1,k2:1,k4:1,k7:1,hma:1,hma10:1,sk_sisi:'Selatan',
+  nama13:r.nama||pd.nama||'',pek13:pbTc(pk),tgllhr:pbFd(tg),umur:um,adusun:((al.match(/Dusun\s+(.+?)\s+RT/i)||[])[1])||'',art:m?String(m[1]).padStart(2,'0'):'',arw:m?String(m[2]).padStart(2,'0'):'',blok13:bl,dusunb:bl,t3a_thn:'1960'};
+ const c=pbAutoC(r);if(c){Object.assign(f,pbCData(c));f.cid=c.id;f.crow=(pbRows(c)[0]||{}).id||''}return f}
 function pbRec(id){let x=S.pb.find(r=>r.id==id);if(!x){const a=S.aj.find(r=>r.id==id);x={id,f:pbDef(a),ts:Date.now()};S.pb.push(x);pbSave()}return x}
-const pbV=(rec,k)=>{let v=rec.f[k];if(k=='luasr'&&(v==null||v===''))v=rec.f.selisih||rec.f.luas;return v==null?'':v};
+const pbV=(rec,k)=>{const F=rec.f;let v=F[k];if(v==null||v===''){if(k=='luasr')v=F.selisih||F.luas;else if(k=='selisih')v=F.luasr;else if(k=='terbilang')v=pbTerb(F.selisih||F.luasr)}return v==null?'':v};
 function pbFit(txt,w,fs){const t=String(txt);let n=t.length*fs*.5;if(typeof w=='number'&&n>w)fs=Math.max(7.5,fs*w/n);return fs}
 function pbSketch(rec){const v=k=>pbV(rec,k),a=S.aj.find(r=>r.id==rec.id)||{},es=esc,side=v('sk_sisi')||'Selatan';
  const nm={U:v('tu'),T:v('tt'),S:v('ts'),B:v('tb')},rd=v('sk_jalan')?'Jalan '+v('sk_jalan'):'Jalan/akses';
@@ -732,16 +735,9 @@ function pbLcSel(id){const r=pbRec(PB.id),c=S.lc.find(x=>x.id==id);r.f.cid=id;r.
 function pbLcRow(id){const r=pbRec(PB.id);r.f.crow=id;r.ts=Date.now();saveL()}
 function pbLcUn(){const r=pbRec(PB.id);r.f.cid='';r.f.crow='';r.ts=Date.now();saveL();pbLcRef()}
 function pbFillC(){const r=pbRec(PB.id),c=S.lc.find(x=>x.id==r.f.cid);if(!c)return alert('Pilih entri Letter C terlebih dahulu.');
- if(!confirm('Isian nomor C, persil, luas, riwayat tanah, dan kenyataan penguasaan akan diisi/ditimpa dari Letter C. Lanjutkan?'))return;
- const f=r.f,row=pbRows(c).find(x=>x.id==f.crow)||pbRows(c)[0],ms=S.lm.filter(m=>m.cId==c.id).sort((a,b)=>String(a.tanggal||'').localeCompare(String(b.tanggal||'')));
- f.cno=c.kohir||'';f.cnama=c.atasNama||'';
- if(row){f.persil=[row.persil,row.kelasDesa].filter(Boolean).join(' ');if(row.luas)f.luas=pbNum(row.luas)}
- f.r1nama=(ms[0]&&ms[0].dari)||c.atasNama||'';f.r1c=c.kohir||'';
- const last=ms.slice(-3);for(let n=2;n<=4;n++){const m=last[n-2];f['r'+n+'tgl']=m?fd(m.tanggal):'';f['r'+n+'ke']=m?(m.kepada||''):'';f['r'+n+'dasar']=m?[m.jenis,m.dasar].filter(Boolean).join(' - '):'';f['r'+n+'c']=m?(c.kohir||''):''}
- f.t3a_oleh=f.r1nama;ms.slice(0,3).forEach((m,i)=>{const n=i+1;f['b'+n+'_thn']=String(m.tanggal||'').slice(0,4);f['b'+n+'_oleh']=m.kepada||'';f['b'+n+'_cara']=m.jenis||''});
- for(let n=ms.length+1;n<=3;n++){f['b'+n+'_thn']=f['b'+n+'_oleh']=f['b'+n+'_cara']='' }
- if(ms.length&&!f.tgljb)f.tgljb=fd(ms[ms.length-1].tanggal);
- r.ts=Date.now();pbSave();pemberkasan()}
+ if(!confirm('Isian nomor C, persil, luas Letter C, riwayat tanah, dan kenyataan penguasaan akan diisi/ditimpa dari Letter C. Lanjutkan?'))return;
+ Object.assign(r.f,pbCData(c,r.f.crow));r.ts=Date.now();pbSave();pemberkasan()}
+
 
 const PBCOL=[['nama','Nama'],['nik','NIK'],['alamat','Alamat'],['nop','NOP'],['namawp','Nama WP'],['nub','NUB'],['yuridis','Yuridis'],['nib','NIB'],['luas','Luas'],['status','Status'],['berkas','Berkas']];
 function pbListData(){

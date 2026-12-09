@@ -673,6 +673,7 @@ const pbV=(rec,k)=>{const F=rec.f,g=x=>{let v=F[x];if(v==null||v==='')v=pbD(rec)
  if(DER[k])return DER[k](g);
  if(k=='csppt')return [g('cno'),g('sppt4')].filter(Boolean).join('/');
  let v=g(k);
+ if(/^b[utsb]$/.test(k)){const t=String(v).replace(/^\s*tanah\s+milik\s*/i,'').trim();return t?(/^(jalan|jln|jl|gang|gg|sungai|kali|selokan|solokan|saluran|irigasi|parit|jembatan)(?![a-z])/i.test(t)?t:'Tanah Milik '+t):''}
  if(v===''){if(k=='luasr')v=g('selisih')||g('luas');else if(k=='selisih')v=g('luasr');else if(k=='terbilang')v=pbTerb(g('selisih')||g('luasr'));else if(/^t[utsb]$/.test(k))v=String(g('b'+k[1])).replace(/^tanah\s+milik\s+/i,'')}
  return v};
 function pbFit(txt,w,fs){const t=String(txt);let n=t.length*fs*.5;if(typeof w=='number'&&n>w)fs=Math.max(7.5,fs*w/n);return fs}
@@ -772,7 +773,7 @@ function pemberkasan(){
  const fld=(f)=>{const[k,l,t]=f;if(t=='ck')return `<label class="pbk f"><input type="checkbox" ${pbV(r,k)?'checked':''} onchange="pbCk('${k}',this.checked)">${esc(l)}</label>`;
   if(t=='dd'){const cur=String(pbV(r,k)||''),op=f[3].slice();if(cur&&!op.includes(cur))op.push(cur);return `<div><label>${esc(l)}</label><select onfocus="pbFoc('${k}')" onchange="pbIn('${k}',this.value)"><option value="">— pilih —</option>${op.map(o=>`<option ${cur==o?'selected':''}>${esc(o)}</option>`).join('')}</select></div>`}
   if(t=='sel')return `<div><label>${esc(l)}</label><select onchange="pbIn('${k}',this.value)">${['Utara','Timur','Selatan','Barat'].map(o=>`<option ${pbV(r,k)==o?'selected':''}>${o}</option>`).join('')}</select></div>`;
-  return `<div class="${t=='f'?'f':''}"><label>${esc(l)}</label><input type="text" value="${v(k)}" onfocus="pbFoc('${k}')" oninput="pbIn('${k}',this.value)"></div>`};
+  const bb=/^b[utsb]$/.test(k);return `<div class="${t=='f'?'f':''}"><label>${esc(l)}</label><input type="text" value="${bb?(v(k)||'Tanah Milik '):v(k)}" onfocus="pbFoc('${k}')${bb?";var e=this;setTimeout(function(){e.setSelectionRange(e.value.length,e.value.length)},0)":''}" oninput="pbIn('${k}',this.value)"></div>`};
  $('#view').innerHTML=`<div class="pbn"><button class="btn" onclick="pbBack()">← Daftar</button><b>${esc(a.nama)}</b><span class="hint">${esc(a.alamat||'–')} · NUB ${esc(a.nub||'–')} · Yuridis ${esc(yu(a.yuridis)||'–')} · NIB ${esc(a.nib||'–')}</span><span style="flex:1"></span><span class="hint" id="pbst">${PB.sv?'✔ Tersimpan di server '+pbTm(PB.sv):(r.ts?'✔ Tersimpan di server '+pbTm(r.ts):'')}</span><button class="btn s" id="pbrl" style="display:none" onclick="pemberkasan()">↻ Muat ulang</button><button class="btn s p" onclick="pbSave()">💾 Simpan</button><button class="btn s" onclick="dbExp()" title="Unduh cadangan seluruh data">⬇ Cadangkan</button><button class="btn s d" onclick="pbReset()">Reset isian</button></div>
  <div class="pbn">${PBP.map(p=>`<span style="display:inline-flex;align-items:center;gap:2px"><input type="checkbox" style="width:auto" title="Ikut dicetak" ${PB.sel.has(p)?'checked':''} onchange="pbSel(${p},this.checked)"><button class="btn s" data-p="${p}" onclick="pbGo(${p})" title="${PBL[p]}">Hal ${p}</button></span>`).join('')}
  <button class="btn p s" onclick="pbPrint([PB.pg])">Cetak hal. ini</button><button class="btn p s" onclick="pbPrint(PBP.filter(p=>PB.sel.has(p)))">Cetak yang dicentang</button></div>

@@ -630,11 +630,10 @@ const PBS=[
 {g:'Batas-batas (uraian)',f:[['bu','Utara','f'],['bt','Timur','f'],['bs','Selatan','f'],['bb','Barat','f']]},
 {g:'Pemilik tanah berbatasan (nama)',f:[['tu','Utara'],['tt','Timur'],['ts','Selatan'],['tb','Barat']]},
 {g:'Lampiran Formulir (hal. 1)',f:[['k1','Foto copy KTP','ck'],['k2','Foto copy KK','ck'],['k4','SPPT PBB tahun berjalan','ck'],['k7','Surat Pernyataan Jual Beli/Hibah','ck']]},
-{g:'Riwayat tanah (hal. 4)',f:[['r1nama','1. Tercatat atas nama (24-09-1960)','f'],['r2tgl','2. Tanggal'],['r2ke','   Beralih ke'],['r2dasar','   Berdasarkan'],['r3tgl','3. Tanggal'],['r3ke','   Beralih ke'],['r3dasar','   Berdasarkan']]},
+{g:'Riwayat tanah (hal. 4)',f:[['r1nama','1. Tercatat atas nama (24-09-1960)','f'],['r2tgl','2. Tanggal'],['r2ke','   Beralih ke'],['r2dasar','   Berdasarkan','dd',['Jual Beli','Jual Beli Lisan','Hibah','Hibah Lisan']],['r3tgl','3. Tanggal'],['r3ke','   Beralih ke'],['r3dasar','   Berdasarkan','dd',['Jual Beli','Jual Beli Lisan','Hibah','Hibah Lisan']]]},
 {g:'Kelebihan/Kekurangan luas (hal. 7) — otomatis dari luas sebenarnya bila kosong',f:[['selisih','Kelebihan/kekurangan luas (m²)'],['terbilang','Terbilang (meter persegi)','f']]},
 {g:'Kenyataan penguasaan (hal. 9) — butir 3.b otomatis dari Riwayat tanah',f:[['t3a_thn','Pada tahun'],['t3a_oleh','Dikuasai/dimiliki oleh','f']]},
 {g:'Surat Pernyataan Jual Beli/Hibah (hal. 13)',f:[['nama13','Nama','f'],['tgllhr','Tgl. lahir (mis. 11/11/1979)'],['umur','Umur (tahun)'],['pek13','Pekerjaan','f'],['adusun','Dusun (alamat pemohon)'],['art','RT'],['arw','RW'],['dari','Menerima/membeli dari'],['sppt13','No. SPPT (setelah 32.13.030.025-)'],['blok13','Terletak di Blok'],['dusunb','Dusun (letak tanah)']]},
-{g:'Sketsa bidang tanah (hal. 6)',f:[['sk_sisi','Jalan/akses di sisi','sel'],['sk_jalan','Nama jalan/akses','f'],['sk_lm','Patokan (masjid, jembatan, sungai, dll.)','f'],['sk_pl','Ukuran bidang (mis. 20 x 12 m)','f']]},
 {g:'Tanggal penandatanganan Surat Pernyataan Jual Beli/Hibah (hal. 13) — patokan bulan romawi nomor surat hal. 4',f:[['tgl13','Tanggal (dd/mm/yyyy)']]}
 ];
 const titleBl=b=>String(b||'').replace(/^BL\.?\s*/i,'Blok ').toLowerCase().replace(/\b\w/g,c=>c.toUpperCase());
@@ -646,7 +645,7 @@ function pbTerb(n){n=Math.floor(+String(n).replace(/\D/g,'')||0);const s=['','Sa
 function pbAutoC(a){if(!S.lc||!S.lc.length)return null;const nm=new Set([pbNorm(a.nama),pbNorm(wpOf(a))].filter(Boolean));
  let c=S.lc.find(x=>nm.has(pbNorm(x.atasNama)));if(!c){const ids=new Set((S.lm||[]).filter(m=>nm.has(pbNorm(m.kepada))).map(m=>m.cId));c=S.lc.find(x=>ids.has(x.id))}return c||null}
 function pbCData(c,rowId){const rows=pbRows(c),row=rows.find(x=>x.id==rowId)||rows[0],ms=(S.lm||[]).filter(m=>m.cId==c.id).sort((a,b)=>String(a.tanggal||'').localeCompare(String(b.tanggal||''))),o={};
- o.cno=c.kohir||'';if(row){o.persil=[row.persil,row.kelasDesa].filter(Boolean).join('/');o.luas=row.luas?String(row.luas):''}
+ o.cno=c.kohir||'';if(row){{const kd=String(row.kelasDesa||'').trim(),pf=row.j=='Sawah'?'S.':row.j=='Darat'?'D.':'';o.persil=[row.persil,kd?(/^[SD]\./i.test(kd)?kd:pf+kd):''].filter(Boolean).join('/')}o.luas=row.luas?String(row.luas):''}
  const r1=(ms[0]&&ms[0].dari)||c.atasNama||'';o.r1nama=r1;o.r1c=c.kohir||'';o.cnama=r1;o.t3a_oleh=r1;o.t3a_thn='1960';
  for(let n=1;n<=3;n++){o['r'+n+'tgl']=o['r'+n+'ke']=o['r'+n+'dasar']=o['r'+n+'c']='';if(n<3)o['b'+n+'_thn']=o['b'+n+'_oleh']=o['b'+n+'_cara']=''}
  ms.slice(-2).forEach((m,i)=>{const n=i+2,b=i+1;o['r'+n+'tgl']=pbFd(m.tanggal);o['r'+n+'ke']=m.kepada||'';o['r'+n+'dasar']=pbTc(m.jenis||'');o['r'+n+'c']=c.kohir||'';
@@ -656,8 +655,8 @@ const z2=x=>String(x).padStart(2,'0');
 function pbDef(r){const dh=S.dh.find(x=>x.nop==r.nop)||{},lt=titleBl(dh.blok),wp=wpOf(r),k=kodeOf(r),pd=(S.pd||[]).find(x=>x.nik==r.nik)||{},
  tg=r.tgl||pd.tgl||'',pk=r.pekerjaan||pd.pekerjaan||'',al=String(r.alamat||pd.alamat||''),m=al.match(/RT\.?\s*0*(\d+).*RW\.?\s*0*(\d+)/i),bd=pbDt(tg),n=new Date(),
  um=bd?String(n.getFullYear()-bd.getFullYear()-(n<new Date(n.getFullYear(),bd.getMonth(),bd.getDate())?1:0)):'',bl=lt.replace(/^Blok\s+/i,''),sp=k.length==7?k.slice(0,3)+'-'+k.slice(3):'';
- const f={letak:lt,jalan:lt,luasr:r.luas?String(r.luas):'',atasnama:wp=='-'?'':wp,sppt4:sp,sppt13:sp,nib:r.nib||'',k1:1,k2:1,k4:1,k7:1,sk_sisi:'Selatan',tgl13:z2(n.getDate())+'/'+z2(n.getMonth()+1)+'/'+n.getFullYear(),
-  nama13:r.nama||pd.nama||'',pek13:pbTc(pk),tgllhr:pbFd(tg),umur:um,adusun:((al.match(/Dusun\s+(.+?)\s+RT/i)||[])[1])||'',art:m?String(m[1]).padStart(2,'0'):'',arw:m?String(m[2]).padStart(2,'0'):'',blok13:bl,dusunb:bl,t3a_thn:'1960'};
+ const f={letak:lt,jalan:lt,luasr:r.luas?String(r.luas):'',atasnama:wp=='-'?'':wp,sppt4:sp,sppt13:sp,nib:r.nib||'',k1:1,k2:1,k4:1,k7:1,sk_sisi:'Selatan',tgl13:'13/10/2026',
+  nama13:r.nama||pd.nama||'',pek13:pbTc(pk),tgllhr:pbFd(tg),umur:um,adusun:((al.match(/Dusun\s+(.+?)\s+RT/i)||[])[1])||'',art:m?String(m[1]).padStart(2,'0'):'',arw:m?String(m[2]).padStart(2,'0'):'',blok13:bl,dusunb:'',t3a_thn:'1960'};
  const c=pbAutoC(r);if(c){Object.assign(f,pbCData(c));f.cid=c.id;f.crow=(pbRows(c)[0]||{}).id||''}return f}
 function pbRec(id){let x=S.pb.find(r=>r.id==id);if(!x){const a=S.aj.find(r=>r.id==id);x={id,f:pbDef(a),ts:Date.now()};S.pb.push(x);pbSave()}return x}
 const pbYr=t=>{const m=String(t||'').match(/(\d{4})(?!.*\d{4})/);return m?m[1]:''};
@@ -770,6 +769,7 @@ function pemberkasan(){
  const a=S.aj.find(r=>r.id==PB.id);if(!a){PB.id=null;return pemberkasan()}
  const r=pbRec(PB.id),v=k=>esc(pbV(r,k));
  const fld=(f)=>{const[k,l,t]=f;if(t=='ck')return `<label class="pbk f"><input type="checkbox" ${pbV(r,k)?'checked':''} onchange="pbCk('${k}',this.checked)">${esc(l)}</label>`;
+  if(t=='dd'){const cur=String(pbV(r,k)||''),op=f[3].slice();if(cur&&!op.includes(cur))op.push(cur);return `<div><label>${esc(l)}</label><select onfocus="pbFoc('${k}')" onchange="pbIn('${k}',this.value)"><option value="">— pilih —</option>${op.map(o=>`<option ${cur==o?'selected':''}>${esc(o)}</option>`).join('')}</select></div>`}
   if(t=='sel')return `<div><label>${esc(l)}</label><select onchange="pbIn('${k}',this.value)">${['Utara','Timur','Selatan','Barat'].map(o=>`<option ${pbV(r,k)==o?'selected':''}>${o}</option>`).join('')}</select></div>`;
   return `<div class="${t=='f'?'f':''}"><label>${esc(l)}</label><input type="text" value="${v(k)}" onfocus="pbFoc('${k}')" oninput="pbIn('${k}',this.value)"></div>`};
  $('#view').innerHTML=`<div class="pbn"><button class="btn" onclick="pbBack()">← Daftar</button><b>${esc(a.nama)}</b><span class="hint">${esc(a.alamat||'–')} · NUB ${esc(a.nub||'–')} · Yuridis ${esc(yu(a.yuridis)||'–')} · NIB ${esc(a.nib||'–')}</span><span style="flex:1"></span><span class="hint" id="pbst">${PB.sv?'✔ Tersimpan di server '+pbTm(PB.sv):(r.ts?'✔ Tersimpan di server '+pbTm(r.ts):'')}</span><button class="btn s" id="pbrl" style="display:none" onclick="pemberkasan()">↻ Muat ulang</button><button class="btn s p" onclick="pbSave()">💾 Simpan</button><button class="btn s" onclick="dbExp()" title="Unduh cadangan seluruh data">⬇ Cadangkan</button><button class="btn s d" onclick="pbReset()">Reset isian</button></div>

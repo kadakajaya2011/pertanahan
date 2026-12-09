@@ -607,15 +607,15 @@ const POS=[
 [1,'letak',218,498.3,280],
 [1,'k1',675,587.2,'c'],[1,'k2',674.8,604.2,'c'],[1,'k4',674,690,'c'],[1,'k7',674,744,'c'],
 [2,'cno',598,380.8,72],[2,'persil',168,406.9,90],[2,'jalan',302,429,300],[2,'luasr',312,527.5,36],[2,'bu',224,585.5,205],[2,'bt',224,613,205],[2,'bs',224,640,205],[2,'bb',224,668,205],[2,'sejak',540,694.8,36],
-[4,'nomorsk',388,200.5,170],[4,'cno',624,259,14,9],[4,'persil',175,277.5,50],[4,'luas',272,277.5,52],[4,'sppt4',603,276,58,10],[4,'atasnama',197,296.5,250],[4,'cnama',215,371.8,190],[4,'letak',400,410.2,56,10],
+[4,'nomorsk',388,200.5,170],[4,'cno',668,257,40,10],[4,'persil',175,277.5,50],[4,'luas',272,277.5,52],[4,'sppt4',603,276,58,10],[4,'atasnama',197,296.5,250],[4,'cnama',215,371.8,190],[4,'letak',400,410.2,56,10],
 [4,'bu',258,480.7,205],[4,'bt',258,503.6,205],[4,'bs',258,526.4,205],[4,'bb',258,549.2,205],
 [4,'r1nama',462,602.4,142],[4,'r1c',153,618.4,155],
 [4,'r2tgl',205,635.6,120],[4,'r2ke',400,636,182],[4,'r2dasar',150,653,150],[4,'r2c',446,653.5,122],
 [4,'r3tgl',205,670.5,120],[4,'r3ke',402,670.5,180],[4,'r3dasar',150,688.5,190],[4,'r3c',486,689,82],
-[5,'cno',402,321.2,105],[5,'persil',545,321.3,40],[5,'luas',632,322,16,9],[5,'tgljb',522,359.2,128],
-[5,'tu',196,777,140],[5,'tt',196,834,140],[5,'ts',196,890,140],[5,'tb',196,945,140],
+[5,'csppt',402,321.2,105],[5,'persil',545,321.3,40],[5,'luas',632,322,16,9],[5,'tgljb',522,359.2,128],
+[5,'tu',100,805,115],[5,'tt',100,861,115],[5,'ts',100,917,115],[5,'tb',100,972,115],
 [7,'cno',545,277,32],[7,'persil',385,270,85],[7,'luas',601,277,26],[7,'tgljb',208,322,100],[7,'selisih',655,373.5,45],[7,'terbilang',83,400,235],
-[7,'tu',272,880.3,280],[7,'tt',272,919,280],[7,'ts',272,957,280],[7,'tb',272,995,280],
+[7,'bu',272,880.3,280],[7,'bt',272,919,280],[7,'bs',272,957,280],[7,'bb',272,995,280],
 [8,'nib',362,112,70,12],[8,'jalan',232,225,200],
 [9,'hma',556.5,616,'c'],
 [9,'t3a_thn',232,295.3,26],[9,'t3a_oleh',396,296,250],
@@ -628,7 +628,7 @@ const POS=[
 ];
 /* skema formulir isian */
 const PBS=[
-{g:'Data bidang tanah (dipakai di banyak halaman)',f:[['letak','Letak/Blok tanah','f'],['jalan','Jalan/Dusun','f'],['cno','No. Girik/Kohir/Kikitir (C)'],['persil','No. Persil'],['luas','Luas menurut Letter C ± (m²)'],['luasr','Luas sebenarnya / hasil ukur (m²) — hal. 2 & 13'],['sejak','Dikuasai sejak tahun'],['tgljb','Tgl. Surat Pernyataan Jual Beli/Hibah'],['nomorsk','Nomor Surat Ket. Riwayat Tanah (…/2026)'],['sppt4','No. SPPT (blok-urut)'],['atasnama','Atas nama SPPT/WP','f'],['cnama','Atas nama di Buku Induk C','f'],['nib','NIB (hal. 8)']]},
+{g:'Data bidang tanah (dipakai di banyak halaman)',f:[['letak','Letak/Blok tanah','f'],['jalan','Jalan/Dusun','f'],['cno','No. Girik/Kohir/Kikitir (C)'],['persil','No. Persil'],['luas','Luas menurut Letter C ± (m²)'],['luasr','Luas sebenarnya / hasil ukur (m²) — hal. 2 & 13'],['sejak','Dikuasai sejak tahun'],['tgljb','Tgl. Surat Pernyataan Jual Beli/Hibah'],['nomorsk','Nomor Surat Ket. Riwayat Tanah: 590/(Register=NUB)/(Bulan Romawi)/DS'],['sppt4','No. SPPT (blok-urut)'],['atasnama','Atas nama SPPT/WP','f'],['cnama','Atas nama di Buku Induk C','f'],['nib','NIB (hal. 8)']]},
 {g:'Batas-batas (uraian)',f:[['bu','Utara','f'],['bt','Timur','f'],['bs','Selatan','f'],['bb','Barat','f']]},
 {g:'Pemilik tanah berbatasan (nama)',f:[['tu','Utara'],['tt','Timur'],['ts','Selatan'],['tb','Barat']]},
 {g:'Lampiran Formulir (hal. 1)',f:[['k1','Foto copy KTP','ck'],['k2','Foto copy KK','ck'],['k4','SPPT PBB tahun berjalan','ck'],['k7','Surat Pernyataan Jual Beli/Hibah','ck']]},
@@ -657,11 +657,17 @@ function pbCData(c,rowId){const rows=pbRows(c),row=rows.find(x=>x.id==rowId)||ro
 function pbDef(r){const dh=S.dh.find(x=>x.nop==r.nop)||{},lt=titleBl(dh.blok),wp=wpOf(r),k=kodeOf(r),pd=(S.pd||[]).find(x=>x.nik==r.nik)||{},
  tg=r.tgl||pd.tgl||'',pk=r.pekerjaan||pd.pekerjaan||'',al=String(r.alamat||pd.alamat||''),m=al.match(/RT\.?\s*0*(\d+).*RW\.?\s*0*(\d+)/i),bd=pbDt(tg),n=new Date(),
  um=bd?String(n.getFullYear()-bd.getFullYear()-(n<new Date(n.getFullYear(),bd.getMonth(),bd.getDate())?1:0)):'',bl=lt.replace(/^Blok\s+/i,''),sp=k.length==7?k.slice(0,3)+'-'+k.slice(3):'';
- const f={letak:lt,jalan:lt,luasr:r.luas?String(r.luas):'',atasnama:wp=='-'?'':wp,sppt4:sp,sppt13:sp,nib:r.nib||'',k1:1,k2:1,k4:1,k7:1,hma:1,hma10:1,sk_sisi:'Selatan',
+ const f={letak:lt,jalan:lt,luasr:r.luas?String(r.luas):'',atasnama:wp=='-'?'':wp,sppt4:sp,sppt13:sp,nib:r.nib||'',nomorsk:r.nub?'590/'+String(r.nub).trim()+'/'+['','I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII'][n.getMonth()+1]+'/DS':'',k1:1,k2:1,k4:1,k7:1,hma:1,hma10:1,sk_sisi:'Selatan',
   nama13:r.nama||pd.nama||'',pek13:pbTc(pk),tgllhr:pbFd(tg),umur:um,adusun:((al.match(/Dusun\s+(.+?)\s+RT/i)||[])[1])||'',art:m?String(m[1]).padStart(2,'0'):'',arw:m?String(m[2]).padStart(2,'0'):'',blok13:bl,dusunb:bl,t3a_thn:'1960'};
  const c=pbAutoC(r);if(c){Object.assign(f,pbCData(c));f.cid=c.id;f.crow=(pbRows(c)[0]||{}).id||''}return f}
 function pbRec(id){let x=S.pb.find(r=>r.id==id);if(!x){const a=S.aj.find(r=>r.id==id);x={id,f:pbDef(a),ts:Date.now()};S.pb.push(x);pbSave()}return x}
-const pbV=(rec,k)=>{const F=rec.f;let v=F[k];if(v==null||v===''){if(k=='luasr')v=F.selisih||F.luas;else if(k=='selisih')v=F.luasr;else if(k=='terbilang')v=pbTerb(F.selisih||F.luasr)}return v==null?'':v};
+let _pdc={id:null,t:0,v:{}};
+const pbD=rec=>{const n=Date.now();if(_pdc.id!==rec.id||n-_pdc.t>1500){const a=S.aj.find(r=>r.id==rec.id);_pdc={id:rec.id,t:n,v:a?pbDef(a):{}}}return _pdc.v};
+const pbV=(rec,k)=>{const F=rec.f,g=x=>{let v=F[x];if(v==null||v==='')v=pbD(rec)[x];return v==null?'':v};
+ if(k=='csppt')return [g('cno'),g('sppt4')].filter(Boolean).join('/');
+ let v=g(k);
+ if(v===''){if(k=='luasr')v=g('selisih')||g('luas');else if(k=='selisih')v=g('luasr');else if(k=='terbilang')v=pbTerb(g('selisih')||g('luasr'));else if(/^t[utsb]$/.test(k))v=String(g('b'+k[1])).replace(/^tanah\s+milik\s+/i,'')}
+ return v};
 function pbFit(txt,w,fs){const t=String(txt);let n=t.length*fs*.5;if(typeof w=='number'&&n>w)fs=Math.max(7.5,fs*w/n);return fs}
 function pbSketch(rec){const v=k=>pbV(rec,k),a=S.aj.find(r=>r.id==rec.id)||{},es=esc,side=v('sk_sisi')||'Selatan';
  const nm={U:v('tu'),T:v('tt'),S:v('ts'),B:v('tb')},rd=v('sk_jalan')?'Jalan '+v('sk_jalan'):'Jalan/akses';
@@ -686,7 +692,7 @@ function pbSketch(rec){const v=k=>pbV(rec,k),a=S.aj.find(r=>r.id==rec.id)||{},es
  return s+'</svg>'}
 function pbPage(rec,p,bg){const c=S.pbc[p]||[0,0],K=3.7795,fs0=+S.pbfs||12;let h='';
  POS.filter(o=>o[0]==p).forEach(o=>{const[_,k,x,y,w,f]=o;
-  if(w=='c'){if(rec.f[k])h+=`<svg class="pbck" width="14" height="14" viewBox="0 0 14 14" style="left:${x-7}px;top:${y-7}px" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="2,7.5 5.5,11 12,2.5"/></svg>`;return}
+  if(w=='c'){if(pbV(rec,k))h+=`<svg class="pbck" width="14" height="14" viewBox="0 0 14 14" style="left:${x-7}px;top:${y-7}px" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="2,7.5 5.5,11 12,2.5"/></svg>`;return}
   const t=pbV(rec,k);if(t==='')return;const fs=pbFit(t,w,f||fs0);h+=`<span class="pbt" style="left:${x}px;top:${(y-fs*.85).toFixed(1)}px;font-size:${fs.toFixed(1)}px">${esc(t)}</span>`});
  if(p==6)h+=pbSkImg(rec)||pbSketch(rec);
  return `<div class="pbpg">${bg?`<img class="pbbg" src="${PBBG[p-1]||PBBX[p]||''}" alt="">`:''}<div class="pbin" style="transform:translate(${(c[0]*K).toFixed(1)}px,${(c[1]*K).toFixed(1)}px)">${h}</div></div>`}
@@ -754,7 +760,7 @@ function pemberkasan(){
   <div class="box"><div class="tw"><table><thead><tr><th>No</th><th>Nama</th><th>NIK</th><th>Alamat</th><th>NOP</th><th>Nama WP</th><th>NUB</th><th>Yuridis</th><th>NIB</th><th>Luas</th><th>Status</th><th>Berkas</th><th></th></tr></thead><tbody id="pbtb"></tbody></table></div></div>`;pbRefr();return}
  const a=S.aj.find(r=>r.id==PB.id);if(!a){PB.id=null;return pemberkasan()}
  const r=pbRec(PB.id),v=k=>esc(pbV(r,k));
- const fld=(f)=>{const[k,l,t]=f;if(t=='ck')return `<label class="pbk f"><input type="checkbox" ${r.f[k]?'checked':''} onchange="pbCk('${k}',this.checked)">${esc(l)}</label>`;
+ const fld=(f)=>{const[k,l,t]=f;if(t=='ck')return `<label class="pbk f"><input type="checkbox" ${pbV(r,k)?'checked':''} onchange="pbCk('${k}',this.checked)">${esc(l)}</label>`;
   if(t=='sel')return `<div><label>${esc(l)}</label><select onchange="pbIn('${k}',this.value)">${['Utara','Timur','Selatan','Barat'].map(o=>`<option ${pbV(r,k)==o?'selected':''}>${o}</option>`).join('')}</select></div>`;
   return `<div class="${t=='f'?'f':''}"><label>${esc(l)}</label><input type="text" value="${v(k)}" onfocus="pbFoc('${k}')" oninput="pbIn('${k}',this.value)"></div>`};
  $('#view').innerHTML=`<div class="pbn"><button class="btn" onclick="pbBack()">← Daftar</button><b>${esc(a.nama)}</b><span class="hint">${esc(a.alamat||'–')} · NUB ${esc(a.nub||'–')} · Yuridis ${esc(yu(a.yuridis)||'–')} · NIB ${esc(a.nib||'–')}</span><span style="flex:1"></span><span class="hint" id="pbst">${PB.sv?'✔ Tersimpan di server '+pbTm(PB.sv):(r.ts?'✔ Tersimpan di server '+pbTm(r.ts):'')}</span><button class="btn s" id="pbrl" style="display:none" onclick="pemberkasan()">↻ Muat ulang</button><button class="btn s p" onclick="pbSave()">💾 Simpan</button><button class="btn s" onclick="dbExp()" title="Unduh cadangan seluruh data">⬇ Cadangkan</button><button class="btn s d" onclick="pbReset()">Reset isian</button></div>

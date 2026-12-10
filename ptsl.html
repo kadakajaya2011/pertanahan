@@ -709,17 +709,20 @@ function pbCData(c,rowId){const rows=pbRows(c),row=rows.find(x=>x.id==rowId)||ro
   o['b'+b+'_thn']=String(m.tanggal||'').slice(0,4);o['b'+b+'_oleh']=m.kepada||'';o['b'+b+'_cara']=pbTc(m.jenis||'')});
  const l=ms[ms.length-1];if(l){o.tgljb=pbFd(l.tanggal);o.sejak=String(l.tanggal||'').slice(0,4);o.dari=l.dari||''}return o}
 const z2=x=>String(x).padStart(2,'0');
+/* nama dusun dari alamat: setelah "Dusun/Dsn", atau teks di depan RT */
+function pbDusun(al){const m=al.match(/\b(?:dusun|dsn)\b\.?\s*:?\s*(.*?)\s*(?=,|\bRT\b|\bRW\b|\bDesa\b|\bDs\.|$)/i)||al.match(/^\s*([^,]+?)\s*,?\s*(?=\bRT\b)/i);return m?m[1].trim():''}
 function pbDef(r){const dh=S.dh.find(x=>x.nop==r.nop)||{},lt=titleBl(dh.blok),wp=wpOf(r),k=kodeOf(r),pd=(S.pd||[]).find(x=>x.nik==r.nik)||{},
  tg=r.tgl||pd.tgl||'',pk=r.pekerjaan||pd.pekerjaan||'',al=String(r.alamat||pd.alamat||''),m=al.match(/RT\.?\s*0*(\d+).*RW\.?\s*0*(\d+)/i),bd=pbDt(tg),n=new Date(),
  um=bd?String(n.getFullYear()-bd.getFullYear()-(n<new Date(n.getFullYear(),bd.getMonth(),bd.getDate())?1:0)):'',bl=lt.replace(/^Blok\s+/i,''),sp=k.length==7?k.slice(0,3)+'-'+k.slice(3):'';
  const f={letak:lt,jalan:lt,luasr:r.luas?String(r.luas):'',atasnama:wp=='-'?'':wp,sppt4:sp,sppt13:sp,nib:r.nib||'',sk_sisi:'Selatan',tgl13:'13/10/2026',
-  nama13:r.nama||pd.nama||'',pek13:pbTc(pk),tgllhr:pbFd(tg),umur:um,adusun:((al.match(/Dusun\s+(.+?)\s+RT/i)||[])[1])||'',art:m?String(m[1]).padStart(2,'0'):'',arw:m?String(m[2]).padStart(2,'0'):'',blok13:bl,dusunb:'',t3a_thn:'1960'};
+  nama13:r.nama||pd.nama||'',pek13:pbTc(pk),tgllhr:pbFd(tg),umur:um,adusun:pbDusun(al),art:m?String(m[1]).padStart(2,'0'):'',arw:m?String(m[2]).padStart(2,'0'):'',blok13:bl,dusunb:'',t3a_thn:'1960'};
  const c=pbAutoC(r);if(c){Object.assign(f,pbCData(c));f.cid=c.id;f.crow=(pbRows(c)[0]||{}).id||''}return f}
 function pbRec(id){let x=S.pb.find(r=>r.id==id);if(!x){const a=S.aj.find(r=>r.id==id);x={id,f:pbDef(a),ts:Date.now()};S.pb.push(x);pbSave()}return x}
 const pbYr=t=>{const m=String(t||'').match(/(\d{4})(?!.*\d{4})/);return m?m[1]:''};
 const pbPt=d=>{d=String(d||'');let m=d.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);if(m)return[z2(m[3]),z2(m[2])];m=d.match(/^(\d{1,2})[\/\-.](\d{1,2})/);return m?[z2(m[1]),z2(m[2])]:null};
 const pbRom=['','I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII'];
-const DER={alm13:g=>[g('adusun')&&'Dusun '+g('adusun'),g('art')&&'RT '+g('art'),g('arw')&&'RW '+g('arw')].filter(Boolean).join(' '),
+const DER={dari:g=>{const n=['r1nama','r2ke','r3ke'].map(k=>String(g(k)).trim()).filter(Boolean);return n.length>1?n[n.length-2]:g('dari')},
+ alm13:g=>[g('adusun')&&'Dusun '+g('adusun'),g('art')&&'RT '+g('art'),g('arw')&&'RW '+g('arw')].filter(Boolean).join(' '),
  sejak:g=>pbYr(g('r3tgl')||g('r2tgl')),tgljb:g=>g('r3tgl')||g('r2tgl'),
  r1c:g=>g('r1nama')?g('cno'):'',r2c:g=>(g('r2tgl')||g('r2ke'))?g('cno'):'',r3c:g=>(g('r3tgl')||g('r3ke'))?g('cno'):'',
  b1_thn:g=>pbYr(g('r2tgl')),b1_oleh:g=>g('r2ke'),b1_cara:g=>g('r2dasar'),b2_thn:g=>pbYr(g('r3tgl')),b2_oleh:g=>g('r3ke'),b2_cara:g=>g('r3dasar'),

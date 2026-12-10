@@ -740,7 +740,7 @@ const pbV=(rec,k)=>{const F=rec.f,g=x=>{let v=F[x];if(v==null||v==='')v=pbD(rec)
 const PBFONTS=[['Monotype Corsiva (bawaan)','',.5],['Times New Roman',"'Times New Roman',Times,serif",.5],['Arial',"Arial,Helvetica,sans-serif",.55],['Calibri',"Calibri,Carlito,sans-serif",.5],['Bookman Old Style',"'Bookman Old Style','URW Bookman',serif",.58],['Tahoma',"Tahoma,Verdana,sans-serif",.56],['Courier New (mesin tik)',"'Courier New',Courier,monospace",.61],['Comic Sans',"'Comic Sans MS','Comic Neue',cursive",.56],['Tulisan tangan (Segoe Script)',"'Segoe Script','Bradley Hand',cursive",.63]];
 let PBST={i:0,b:0,m:0,ml:0,mr:0,mt:0,mb:0,jb:100,sb4:6.7};try{Object.assign(PBST,JSON.parse(localStorage.getItem('pbGaya'))||{})}catch(e){}
 if(!PBFONTS[PBST.i])PBST.i=0;
-PBST.h=PBST.h||{};PBST.sc=PBST.sc||'all';PBST.f=PBST.f||{};PBST.g=PBST.g||{};
+PBST.h=PBST.h||{};PBST.p=PBST.p||{};PBST.sc=PBST.sc||'all';PBST.f=PBST.f||{};PBST.g=PBST.g||{};
 function pbGayaApply(){const d=document.documentElement.style,f=PBFONTS[PBST.i][1];f?d.setProperty('--pbfont',f):d.removeProperty('--pbfont');d.setProperty('--pbbold',PBST.b?'700':'400');d.setProperty('--pbital',PBST.m?'italic':'normal');PBST.w?d.setProperty('--pbwarna',PBST.w):d.removeProperty('--pbwarna')}
 function pbGaya(k,v){PBST[k]=k=='w'||k=='sc'?v:+v;try{localStorage.setItem('pbGaya',JSON.stringify(PBST))}catch(e){}pbGayaApply();pbPrev()}
 pbGayaApply();
@@ -763,7 +763,8 @@ function pbEdMark(){const e=pbEel(),u=$('#pbed');if(e){e.style.outline='1px dash
  if(!u)return;if(!e){u.innerHTML='<span class="hint">✎ Klik tulisan di pratinjau untuk mengedit satu per satu; geser dengan mouse atau tombol panah.</span>';return}
  const a=PBST.f[PBE.id]||{},g=(PBST.g[pbEkey()]||{})[PBE.i]||0,c=e.children[PBE.i];
  const btn=(t,fn,v)=>`<span>${t} <button class="btn s" onclick="${fn}(-.5)">−</button> <b>${v||0}</b> <button class="btn s" onclick="${fn}(.5)">+</button></span>`;
- u.innerHTML=btn('Jarak setelah huruf “'+esc(c?c.textContent:'')+'”','pbEg',g)+btn('Spasi semua huruf di tulisan ini','pbEl',a.l)+btn('Ukuran ±','pbEs',a.s)+'<button class="btn s d" onclick="pbEr()">Reset tulisan ini</button>'}
+ const ps=PBST.p[pbBlok(pbK(PB.pg),+PBE.id.split(':')[3]).key]||0;
+ u.innerHTML=btn('<b>Spasi paragraf ini</b>','pbEp',ps)+'<button class="btn s" onclick="pbEp(0)">Reset spasi paragraf</button>'+btn('Jarak setelah huruf “'+esc(c?c.textContent:'')+'”','pbEg',g)+btn('Spasi semua huruf di tulisan ini','pbEl',a.l)+btn('Ukuran ±','pbEs',a.s)+'<button class="btn s d" onclick="pbEr()">Reset tulisan ini</button>'}
 function pbEf(k,d){const a=PBST.f[PBE.id]=PBST.f[PBE.id]||{};a[k]=(a[k]||0)+d;pbEsave();pbPrev()}
 const pbEl=d=>pbEf('l',d),pbEs=d=>pbEf('s',d);
 function pbEg(d){const g=PBST.g[pbEkey()]=PBST.g[pbEkey()]||{};g[PBE.i]=(g[PBE.i]||0)+d;pbEsave();pbPrev()}
@@ -776,6 +777,11 @@ document.addEventListener('pointerdown',ev=>{const e=ev.target.closest&&ev.targe
   if(Math.abs(dx)+Math.abs(dy)>1){const a=PBST.f[PBE.id]=PBST.f[PBE.id]||{};a.x=(a.x||0)+dx;a.y=(a.y||0)+dy;pbEsave()}pbPrev()};
  document.addEventListener('pointermove',mv);document.addEventListener('pointerup',up);document.addEventListener('pointercancel',up)});
 document.addEventListener('keydown',ev=>{const m={ArrowLeft:['x',-.5],ArrowRight:['x',.5],ArrowUp:['y',-.5],ArrowDown:['y',.5]}[ev.key];if(!m||!pbEel()||/INPUT|SELECT|TEXTAREA/.test(ev.target.tagName))return;ev.preventDefault();pbEf(m[0],m[1])});
+/* paragraf = kumpulan baris isian yang berdekatan; hasil: kunci paragraf & nomor baris */
+function pbBlok(kv,y){const L=(String(kv).endsWith('b')?POS2:POS).filter(o=>o[0]==parseInt(kv)).map(o=>o[3]).sort((a,b)=>a-b);let top=L[0],last=L[0],i=0;
+ for(const v of L){if(v-last>26){top=v;last=v;i=0}else if(v-last>5){i++;last=v}if(v>=y)break}return{key:kv+':'+top,i}}
+const pbPd=(kv,y)=>{const b=pbBlok(kv,y);return(PBST.p[b.key]||0)*b.i};
+function pbEp(d){const k=pbBlok(pbK(PB.pg),+PBE.id.split(':')[3]).key;PBST.p[k]=d?(PBST.p[k]||0)+d:0;pbEsave();pbPrev()}
 function pbFit(txt,w,fs){const t=String(txt);let n=t.length*fs*PBFONTS[PBST.i][2]*(PBST.b?1.06:1);if(typeof w=='number'&&n>w)fs=Math.max(7.5,fs*w/n);return fs}
 function pbSketch(rec){const v=k=>pbV(rec,k),a=S.aj.find(r=>r.id==rec.id)||{},es=esc,side=v('sk_sisi')||'Selatan';
  const nm={U:v('tu'),T:v('tt'),S:v('ts'),B:v('tb')},rd=v('sk_jalan')?'Jalan '+v('sk_jalan'):'Jalan/akses';
@@ -801,7 +807,7 @@ function pbSketch(rec){const v=k=>pbV(rec,k),a=S.aj.find(r=>r.id==rec.id)||{},es
 function pbPage(rec,p,bg){PBCP=p;const kv=pbK(p),c=S.pbc[kv]||POFF,K=3.7795,fs0=+S.pbfs||12;let h='';
  (kv!=p?POS2:POS).filter(o=>o[0]==p).forEach(o=>{const[_,k,x,y,w,f]=o;
   if(w=='c'){if(pbV(rec,k))h+=`<svg class="pbck" width="14" height="14" viewBox="0 0 14 14" style="left:${(pbPX(x)-7).toFixed(1)}px;top:${(pbPY(y)-7).toFixed(1)}px" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="2,7.5 5.5,11 12,2.5"/></svg>`;return}
-  const t=pbV(rec,k);if(t==='')return;const fs=pbFit(t,typeof w=='number'?w*XK*(1-(pbS('ml')+pbS('mr'))/215):w,f||fs0);const id=`${p}:${k}:${x}:${y}`,a=PBST.f[id]||{},g=PBST.g[rec.id+'|'+id]||{};h+=`<span class="pbt" data-id="${id}" style="left:${(pbPX(x)+(a.x||0)).toFixed(1)}px;top:${(pbPY(pbY4(kv,k,y))-fs*.85+(a.y||0)).toFixed(1)}px;font-size:${(fs+(a.s||0)).toFixed(1)}px;letter-spacing:${a.l||0}px">${[...String(t)].map((c,i)=>`<i data-i="${i}" style="font-style:inherit;margin-right:${g[i]||0}px">${esc(c)}</i>`).join('')}</span>`});
+  const t=pbV(rec,k);if(t==='')return;const fs=pbFit(t,typeof w=='number'?w*XK*(1-(pbS('ml')+pbS('mr'))/215):w,f||fs0);const id=`${p}:${k}:${x}:${y}`,a=PBST.f[id]||{},g=PBST.g[rec.id+'|'+id]||{};h+=`<span class="pbt" data-id="${id}" style="left:${(pbPX(x)+(a.x||0)).toFixed(1)}px;top:${(pbPY(pbY4(kv,k,y))-fs*.85+(a.y||0)+pbPd(kv,y)).toFixed(1)}px;font-size:${(fs+(a.s||0)).toFixed(1)}px;letter-spacing:${a.l||0}px">${[...String(t)].map((c,i)=>`<i data-i="${i}" style="font-style:inherit;margin-right:${g[i]||0}px">${esc(c)}</i>`).join('')}</span>`});
  if(p==6)h+=pbSkImg(rec);
  return `<div class="pbpg">${bg?`<img class="pbbg" src="${kv!=p?(PBBX2[p]||''):(PBBG[p-1]||PBBX[p]||'')}" alt="">`:''}<div class="pbin" style="transform:translate(${(c[0]*K).toFixed(1)}px,${(c[1]*K).toFixed(1)}px)">${h}</div></div>`}
 function pbPrev(){const e=$('#pbpv');if(!e)return;const r=pbRec(PB.id),s=PB.s;

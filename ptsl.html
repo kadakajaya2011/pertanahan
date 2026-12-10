@@ -61,7 +61,7 @@ body.prk .rk{height:100%!important}
 .pbpg{position:relative;width:812.6px;height:1246px;overflow:hidden;background:#fff;flex:none}
 .pbbg{position:absolute;left:0;top:0;width:812.6px;height:1246px;opacity:.9}
 .pbin{position:absolute;left:0;top:0;width:812.6px;height:1246px}
-.pbt{position:absolute;white-space:nowrap;font-family:'Monotype Corsiva','Apple Chancery','URW Chancery L','Z003','Lucida Calligraphy',cursive;line-height:1;color:#000}
+.pbt{position:absolute;white-space:nowrap;font-family:var(--pbfont,'Monotype Corsiva','Apple Chancery','URW Chancery L','Z003','Lucida Calligraphy',cursive);font-weight:var(--pbbold,400);font-style:var(--pbital,normal);line-height:1;color:#000}
 .pbck{position:absolute;overflow:visible}
 .pbv .pbt{color:#1d4ed8}.pbv .pbck{stroke:#1d4ed8}.pbck{stroke:#000}
 .pbv .pbpg{box-shadow:0 2px 10px #0006}
@@ -689,7 +689,19 @@ const pbV=(rec,k)=>{const F=rec.f,g=x=>{let v=F[x];if(v==null||v==='')v=pbD(rec)
  if(/^b[utsb]$/.test(k)){const t=String(v).replace(/^\s*tanah\s+milik\s*/i,'').trim();return t?(/^(jalan|jln|jl|gang|gg|sungai|kali|selokan|solokan|saluran|irigasi|parit|jembatan)(?![a-z])/i.test(t)?t:'Tanah Milik '+t):''}
  if(v===''){if(k=='luasr')v=g('selisih')||g('luas');else if(k=='selisih')v=g('luasr');else if(k=='terbilang')v=pbTerb(g('selisih')||g('luasr'));else if(/^t[utsb]$/.test(k))v=String(g('b'+k[1])).replace(/^tanah\s+milik\s+/i,'')}
  return v};
-function pbFit(txt,w,fs){const t=String(txt);let n=t.length*fs*.5;if(typeof w=='number'&&n>w)fs=Math.max(7.5,fs*w/n);return fs}
+/* Gaya tulisan: [nama, font-family, perkiraan lebar per huruf] */
+const PBFONTS=[['Monotype Corsiva (bawaan)','',.5],['Times New Roman',"'Times New Roman',Times,serif",.5],['Arial',"Arial,Helvetica,sans-serif",.55],['Calibri',"Calibri,Carlito,sans-serif",.5],['Bookman Old Style',"'Bookman Old Style','URW Bookman',serif",.58],['Tahoma',"Tahoma,Verdana,sans-serif",.56],['Courier New (mesin tik)',"'Courier New',Courier,monospace",.61],['Comic Sans',"'Comic Sans MS','Comic Neue',cursive",.56],['Tulisan tangan (Segoe Script)',"'Segoe Script','Bradley Hand',cursive",.63]];
+let PBST={i:0,b:0,m:0,ml:0,mr:0,mt:0,mb:0,jb:100};try{Object.assign(PBST,JSON.parse(localStorage.getItem('pbGaya'))||{})}catch(e){}
+if(!PBFONTS[PBST.i])PBST.i=0;
+function pbGayaApply(){const d=document.documentElement.style,f=PBFONTS[PBST.i][1];f?d.setProperty('--pbfont',f):d.removeProperty('--pbfont');d.setProperty('--pbbold',PBST.b?'700':'400');d.setProperty('--pbital',PBST.m?'italic':'normal')}
+function pbGaya(k,v){PBST[k]=+v;try{localStorage.setItem('pbGaya',JSON.stringify(PBST))}catch(e){}pbGayaApply();pbPrev()}
+pbGayaApply();
+/* margin (mm) & jarak baris (%) untuk posisi isian */
+const pbPX=x=>PBST.ml*3.7795+pbX(x)*(1-(PBST.ml+PBST.mr)/215);
+const pbPY=y=>{const v=623+(y*YK-623)*PBST.jb/100;return PBST.mt*3.7795+v*(1-(PBST.mt+PBST.mb)/330)};
+function pbAtur(k,v){const n=parseFloat(v);pbGaya(k,k=='jb'?Math.max(80,Math.min(120,n||100)):Math.max(-30,Math.min(30,n||0)))}
+function pbAturReset(){Object.assign(PBST,{ml:0,mr:0,mt:0,mb:0,jb:100});pbGaya('i',PBST.i);pemberkasan()}
+function pbFit(txt,w,fs){const t=String(txt);let n=t.length*fs*PBFONTS[PBST.i][2]*(PBST.b?1.06:1);if(typeof w=='number'&&n>w)fs=Math.max(7.5,fs*w/n);return fs}
 function pbSketch(rec){const v=k=>pbV(rec,k),a=S.aj.find(r=>r.id==rec.id)||{},es=esc,side=v('sk_sisi')||'Selatan';
  const nm={U:v('tu'),T:v('tt'),S:v('ts'),B:v('tb')},rd=v('sk_jalan')?'Jalan '+v('sk_jalan'):'Jalan/akses';
  const road={Utara:'U',Timur:'T',Selatan:'S',Barat:'B'}[side];
@@ -713,8 +725,8 @@ function pbSketch(rec){const v=k=>pbV(rec,k),a=S.aj.find(r=>r.id==rec.id)||{},es
  return s+'</svg>'}
 function pbPage(rec,p,bg){const kv=pbK(p),c=S.pbc[kv]||POFF,K=3.7795,fs0=+S.pbfs||12;let h='';
  (kv!=p?POS2:POS).filter(o=>o[0]==p).forEach(o=>{const[_,k,x,y,w,f]=o;
-  if(w=='c'){if(pbV(rec,k))h+=`<svg class="pbck" width="14" height="14" viewBox="0 0 14 14" style="left:${(pbX(x)-7).toFixed(1)}px;top:${(y*YK-7).toFixed(1)}px" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="2,7.5 5.5,11 12,2.5"/></svg>`;return}
-  const t=pbV(rec,k);if(t==='')return;const fs=pbFit(t,typeof w=='number'?w*XK:w,f||fs0);h+=`<span class="pbt" style="left:${pbX(x).toFixed(1)}px;top:${(y*YK-fs*.85).toFixed(1)}px;font-size:${fs.toFixed(1)}px">${esc(t)}</span>`});
+  if(w=='c'){if(pbV(rec,k))h+=`<svg class="pbck" width="14" height="14" viewBox="0 0 14 14" style="left:${(pbPX(x)-7).toFixed(1)}px;top:${(pbPY(y)-7).toFixed(1)}px" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="2,7.5 5.5,11 12,2.5"/></svg>`;return}
+  const t=pbV(rec,k);if(t==='')return;const fs=pbFit(t,typeof w=='number'?w*XK*(1-(PBST.ml+PBST.mr)/215):w,f||fs0);h+=`<span class="pbt" style="left:${pbPX(x).toFixed(1)}px;top:${(pbPY(y)-fs*.85).toFixed(1)}px;font-size:${fs.toFixed(1)}px">${esc(t)}</span>`});
  if(p==6)h+=pbSkImg(rec);
  return `<div class="pbpg">${bg?`<img class="pbbg" src="${kv!=p?(PBBX2[p]||''):(PBBG[p-1]||PBBX[p]||'')}" alt="">`:''}<div class="pbin" style="transform:translate(${(c[0]*K).toFixed(1)}px,${(c[1]*K).toFixed(1)}px)">${h}</div></div>`}
 function pbPrev(){const e=$('#pbpv');if(!e)return;const r=pbRec(PB.id),s=PB.s;
@@ -801,6 +813,8 @@ function pemberkasan(){
  <span>Geser cetak hal. ini (mm): X <input type="number" id="pbdx" step="0.5" style="width:64px" onchange="pbCal(0,this.value)"> Y <input type="number" id="pbdy" step="0.5" style="width:64px" onchange="pbCal(1,this.value)"></span>
  <span style="display:inline-flex;flex-direction:row;align-items:center;gap:6px;white-space:nowrap">Versi formulir: Hal. 5 <select id="pbv5" style="width:auto;display:inline-block" onchange="pbVer(5,this.value)"><option value="1">Versi 1</option><option value="2" ${S.pbv[5]==2?'selected':''}>Versi 2</option></select> Hal. 7 <select id="pbv7" style="width:auto;display:inline-block" onchange="pbVer(7,this.value)"><option value="1">Versi 1</option><option value="2" ${S.pbv[7]==2?'selected':''}>Versi 2</option></select></span>
  <span>Lebarkan kiri-kanan (mm) <input type="number" step="0.5" min="-10" max="10" value="${S.pbsx}" style="width:64px" onchange="pbSx(this.value)"></span>
+ <span style="display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap">Gaya tulisan <select style="width:auto" onchange="pbGaya('i',this.value)">${PBFONTS.map((f,i)=>`<option value="${i}" ${PBST.i==i?'selected':''}>${f[0]}</option>`).join('')}</select><label><input type="checkbox" ${PBST.b?'checked':''} onchange="pbGaya('b',this.checked?1:0)"> Tebal</label><label><input type="checkbox" ${PBST.m?'checked':''} onchange="pbGaya('m',this.checked?1:0)"> Miring</label></span>
+ <span style="display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap">Margin (mm): ${[['ml','Kiri'],['mr','Kanan'],['mt','Atas'],['mb','Bawah']].map(([k,l])=>`<label>${l} <input type="number" step="0.5" min="-30" max="30" value="${PBST[k]}" style="width:60px" onchange="pbAtur('${k}',this.value)"></label>`).join('')} <label>Jarak baris (%) <input type="number" step="0.5" min="80" max="120" value="${PBST.jb}" style="width:66px" onchange="pbAtur('jb',this.value)"></label><button class="btn s" onclick="pbAturReset()">Reset margin</button></span>
  <span>Ukuran huruf <input type="number" step="0.5" min="8" max="18" value="${S.pbfs}" style="width:58px" onchange="pbFs(this.value)"></span>
  <span style="display:inline-flex;align-items:center;gap:6px;white-space:nowrap">Zoom <button class="btn s" onclick="pbZ(-1)" title="Perkecil">−</button><input type="range" id="pbzr" min="30" max="300" step="5" value="${Math.round(PB.s*100)}" style="width:110px" oninput="pbZs(this.value/100)"><button class="btn s" onclick="pbZ(1)" title="Perbesar">+</button><b id="pbtt" style="min-width:42px"></b><button class="btn s" onclick="pbZs(1)">100%</button><button class="btn s" onclick="pbZfit()">Pas lebar</button><span class="hint">atau Ctrl + scroll</span></span></div>
  <div class="pbw"><div class="pbf"><div id="pbimg">${pbImgHTML()}</div><div id="pblc">${pbLcHTML()}</div>${PBS.map(g=>`<fieldset><legend>${g.g}</legend><div class="pbg">${g.f.map(fld).join('')}</div></fieldset>`).join('')}<p class="hint">Hal. 3, 10, 11, 12 tidak punya titik isian (diisi Panitia BPN atau hanya tanda tangan), sehingga dicetak sebagai halaman kosong agar urutan cetak tetap berurut; hilangkan centang bila tidak ingin dicetak. Tanda tangan, materai, dan nama yang sudah tercetak di kertas fisik tidak ikut dicetak.</p></div><div class="pbv" id="pbpv"></div></div>`;

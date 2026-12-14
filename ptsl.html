@@ -743,7 +743,7 @@ const pbV=(rec,k)=>{const F=rec.f,g=x=>{let v=F[x];if(v==null||v==='')v=pbD(rec)
  if(DER[k])return DER[k](g);
  if(k=='csppt')return [g('cno'),g('sppt4')].filter(Boolean).join('/');
  let v=g(k);
- if(/^b[utsb]$/.test(k)){const t=String(v).replace(/^\s*tanah\s+milik\s*/i,'').trim();return t?(/^(jalan|jln|jl|gang|gg|sungai|kali|selokan|solokan|saluran|irigasi|parit|jembatan)(?![a-z])/i.test(t)?t:'Tanah Milik '+t):''}
+ if(/^b[utsb]$/.test(k)){const t=String(v).replace(/^\s*tanah\s+milik\s*/i,'').trim();return t?(/^(jalan|jln|jl|gang|gg|sungai|kali|selokan|solokan|saluran|irigasi|parit|jembatan|makam|kuburan|pekuburan|pemakaman|tpu)(?![a-z])/i.test(t)?t:'Tanah Milik '+t):''}
  if(v===''){if(k=='luasr')v=g('selisih')||g('luas');else if(k=='selisih')v=g('luasr');else if(k=='terbilang')v=pbTerb(g('selisih')||g('luasr'));else if(/^t[utsb]$/.test(k))v=String(g('b'+k[1])).replace(/^tanah\s+milik\s+/i,'')}
  return v};
 /* Gaya tulisan: [nama, font-family, perkiraan lebar per huruf] */
@@ -802,7 +802,7 @@ function pbSketch(rec){const v=k=>pbV(rec,k),a=S.aj.find(r=>r.id==rec.id)||{},es
  s+=`<rect x="${cx-pw/2}" y="${cy-ph/2}" width="${pw}" height="${ph}" stroke-width="1.6"/>`;
  s+=T(cx,cy-12,'BIDANG TANAH','middle',11,1)+T(cx,cy+3,a.nama||'','middle',11)+T(cx,cy+17,'Luas ± '+(v('luas')||'.....')+' m²','middle',11)+(v('sk_pl')?T(cx,cy+31,v('sk_pl'),'middle',10):'');
  const rx=cx-pw/2-26,lx=cx+pw/2+26;
- const sd=t=>t?(/^(tanah|jalan|jl|gang|gg|sungai|selokan|kebun|sawah|saluran|lahan)/i.test(t)?t:'Sdr. '+t):'';const lab=(c,x,y,an,t)=>road==c?T(x,y,rd,an,11,1):T(x,y,t,an,11)
+ const sd=t=>t?(/^(tanah|jalan|jl|gang|gg|sungai|selokan|kebun|sawah|saluran|lahan|makam|kuburan|pekuburan|pemakaman|tpu)/i.test(t)?t:'Sdr. '+t):'';const lab=(c,x,y,an,t)=>road==c?T(x,y,rd,an,11,1):T(x,y,t,an,11)
  s+=lab('U',cx,cy-ph/2-34,'middle',sd(nm.U))+lab('S',cx,cy+ph/2+42,'middle',sd(nm.S));
  s+=lab('T',cx+pw/2+34,cy+4,'start',sd(nm.T))+lab('B',cx-pw/2-34,cy+4,'end',sd(nm.B));
  const ln=(x1,y1,x2,y2)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke-width="3"/><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke-width="1" stroke-dasharray="8 6" transform=""/>`;
@@ -842,7 +842,10 @@ function pbZs(v){const e=$('#pbpv');let rx=.5,ry=0;if(e&&e.scrollWidth){rx=(e.sc
 function pbZ(d){pbZs(PB.s*(d>0?1.15:1/1.15))}
 function pbZfit(){const e=$('#pbpv');if(e)pbZs((e.clientWidth-24)/PGW)}
 if(!window._pbwz){window._pbwz=1;document.addEventListener('wheel',ev=>{const e=ev.target.closest&&ev.target.closest('#pbpv');if(e&&(ev.ctrlKey||ev.metaKey)){ev.preventDefault();pbZ(ev.deltaY<0?1:-1)}},{passive:false})}
-function pbOpen(id){PB.id=id;PB.pg=1;pemberkasan()}
+/* otomatis isi dari Letter C saat berkas dibuka (hanya isian yang masih kosong; sekali per berkas) */
+function pbAutoFill(id){try{const r=pbRec(id),a=S.aj.find(x=>x.id==id);if(r.f.cauto||!a||!S.lc||!S.lc.length)return;const c=S.lc.find(x=>x.id==r.f.cid)||pbAutoC(a);if(!c)return;
+ const o=pbCData(c,r.f.crow);Object.keys(o).forEach(k=>{if(r.f[k]==null||r.f[k]==='')r.f[k]=o[k]});if(!r.f.cid){r.f.cid=c.id;r.f.crow=(pbRows(c)[0]||{}).id||''}r.f.cauto=1;r.ts=Date.now();pbSave()}catch(e){}}
+function pbOpen(id){PB.id=id;PB.pg=1;pbAutoFill(id);pemberkasan()}
 function pbBack(){PB.id=null;pbSave();pemberkasan()}
 function pbReset(){if(confirm('Kembalikan isian berkas ini ke data awal (dari pengajuan & DHKP)?')){const r=pbRec(PB.id),a=S.aj.find(x=>x.id==PB.id);r.f=pbDef(a);r.ts=Date.now();pbSave();pemberkasan()}}
 function pbPrint(pages){const r=pbRec(PB.id);if(!pages.length)return alert('Pilih minimal satu halaman.');pbSave();
@@ -871,8 +874,8 @@ function pbLcHTML(){if(!PB.id)return '';if(!S.lc.length)return '<fieldset><legen
  <p class="hint">Mengisi nomor C, persil, luas, atas nama Buku C, riwayat tanah (hal. 4) dan kenyataan penguasaan (hal. 9) dari data Letter C beserta mutasinya. Periksa kembali hasilnya.</p></fieldset>`}
 function pbLcRef(){const e=$('#pblc');if(e)e.innerHTML=pbLcHTML()}
 function pbLcQ(v){PB.lq=v;const e=$('#pblcs');if(e)e.innerHTML=pbLcOpts()}
-function pbLcSel(id){const r=pbRec(PB.id),c=S.lc.find(x=>x.id==id);r.f.cid=id;r.f.crow=c&&pbRows(c)[0]?pbRows(c)[0].id:'';r.ts=Date.now();saveL();pbLcRef()}
-function pbLcRow(id){const r=pbRec(PB.id);r.f.crow=id;r.ts=Date.now();saveL()}
+function pbLcSel(id){const r=pbRec(PB.id),c=S.lc.find(x=>x.id==id);r.f.cid=id;r.f.crow=c&&pbRows(c)[0]?pbRows(c)[0].id:'';if(c)Object.assign(r.f,pbCData(c,r.f.crow));r.f.cauto=1;r.ts=Date.now();saveL();pbLcRef();pbPrev()}
+function pbLcRow(id){const r=pbRec(PB.id),c=S.lc.find(x=>x.id==r.f.cid);r.f.crow=id;if(c)Object.assign(r.f,pbCData(c,id));r.ts=Date.now();saveL();pbPrev()}
 function pbLcUn(){const r=pbRec(PB.id);r.f.cid='';r.f.crow='';r.ts=Date.now();saveL();pbLcRef()}
 /* ===== Acak isian ===== */
 const pbRnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pbPick=a=>a[pbRnd(0,a.length-1)],pb2=n=>String(n).padStart(2,'0'),pbDMY=d=>pb2(d.getDate())+'-'+pb2(d.getMonth()+1)+'-'+d.getFullYear();
@@ -885,9 +888,13 @@ function pbAcakRiwayat(){const r=pbRec(PB.id),nm=String(pbV(r,'nama13')||'').tri
  if(two){f.r2ke=k3?k2:k2;f.r3tgl=pbDMY(t[1]);f.r3ke=nm;f.r3dasar=pbPick(D);if(!f.r2ke)f.r2ke=k2}
  else{f.r2ke=nm;f.r3tgl='';f.r3ke='';f.r3dasar=''}
  r.ts=Date.now();pbSave();pemberkasan()}
+const PBALM=[...[['Parigi',[1,2],1]].flatMap(([d,t,w])=>t.map(r=>[d,r,w])),
+ ...[[2,4],[3,4],[4,3]].flatMap(([w,n])=>Array.from({length:n},(_,i)=>['Cijambu',i+1,w])),
+ ...[[5,3],[6,3]].flatMap(([w,n])=>Array.from({length:n},(_,i)=>['Ciseureuh',i+1,w])),
+ ...[[7,3],[8,2],[9,1]].flatMap(([w,n])=>Array.from({length:n},(_,i)=>['Pasirloa',i+1,w])),['Pasirloa Hilir',2,9],['Karang Sambung',3,9]].map(([d,r,w])=>'Dusun '+d+'|'+pb2(r)+'|'+pb2(w));
 function pbAcakPihak1(){const r=pbRec(PB.id),f=r.f,age=pbRnd(30,60),n=new Date(),hi=new Date(n.getFullYear()-age,n.getMonth(),n.getDate()),lo=new Date(n.getFullYear()-age-1,n.getMonth(),n.getDate()+1),bd=new Date(pbRnd(lo.getTime()/864e5,hi.getTime()/864e5)*864e5);
  f.j1ttl='Sumedang, '+pbDMY(bd)+' ('+age+' Tahun)';f.j1pek=pbPick(['Petani/Pekebun','Wiraswasta','Mengurus Rumah Tangga']);
- f.j1alm='Dusun '+pbPick(['Cijambu','Pasirloa','Ciseureuh','Karangsambung'])+' RT '+pb2(pbRnd(1,6))+' RW '+pb2(pbRnd(1,4));
+ f.j1alm=pbPick(PBALM).replace(/^(.*)\|(\d+)\|(\d+)$/,'$1 RT $2 RW $3');
  r.ts=Date.now();pbSave();pemberkasan()}
 function pbFillC(){const r=pbRec(PB.id),c=S.lc.find(x=>x.id==r.f.cid);if(!c)return alert('Pilih entri Letter C terlebih dahulu.');
  if(!confirm('Isian nomor C, persil, luas Letter C, riwayat tanah, dan kenyataan penguasaan akan diisi/ditimpa dari Letter C. Lanjutkan?'))return;

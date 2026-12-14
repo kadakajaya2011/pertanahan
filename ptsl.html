@@ -63,7 +63,7 @@ body.prk .rk{height:100%!important}
 .pbin{position:absolute;left:0;top:0;width:812.6px;height:1246px}
 .pbt{position:absolute;white-space:nowrap;font-family:var(--pbfont,'Monotype Corsiva','Apple Chancery','URW Chancery L','Z003','Lucida Calligraphy',cursive);font-weight:var(--pbbold,400);font-style:var(--pbital,normal);line-height:1;color:#000}
 .pbck{position:absolute;overflow:visible}
-.pbt{color:var(--pbwarna,#000)}.pbv .pbt{color:var(--pbwarna,#1d4ed8)}.pbck{stroke:var(--pbwarna,#000)}.pbv .pbck{stroke:var(--pbwarna,#1d4ed8)}.pbt,.pbck{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.pbnp{opacity:.35;text-decoration:line-through}.pbt{color:var(--pbwarna,#000)}.pbv .pbt{color:var(--pbwarna,#1d4ed8)}.pbck{stroke:var(--pbwarna,#000)}.pbv .pbck{stroke:var(--pbwarna,#1d4ed8)}.pbt,.pbck{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .pbv .pbpg{box-shadow:0 2px 10px #0006}.pbv .pbt{cursor:move;touch-action:none}
 @media(max-width:820px){.pbw{flex-direction:column;overflow:auto}.pbf{width:100%;max-width:none;overflow:visible}.pbv{min-height:420px}}
 @media print{
@@ -603,7 +603,7 @@ const PBCFG='cfg-pemberkasan';
 function pbCfgSave(){try{const ts=Date.now();let r=S.pb.find(x=>x.id==PBCFG);if(!r){r={id:PBCFG,f:{},ts};S.pb.push(r)}
  r.f={j:JSON.stringify({p:PBST,c:S.pbc,f:S.pbfs,v:S.pbv,sx:S.pbsx})};r.ts=ts;localStorage.setItem('pbCfgTs',ts);saveL()}catch(e){}}
 function pbCfgLoad(){try{const r=(S.pb||[]).find(x=>x.id==PBCFG);if(!r||!r.f||!r.f.j)return;if(+r.ts<=+(localStorage.getItem('pbCfgTs')||0))return;
- const o=JSON.parse(r.f.j);Object.assign(PBST,o.p||{});PBST.h=PBST.h||{};PBST.p=PBST.p||{};PBST.f=PBST.f||{};PBST.g=PBST.g||{};PBST.sc=PBST.sc||'all';if(!PBFONTS[PBST.i])PBST.i=0;
+ const o=JSON.parse(r.f.j);Object.assign(PBST,o.p||{});PBST.nb=PBST.nb||{};PBST.h=PBST.h||{};PBST.p=PBST.p||{};PBST.f=PBST.f||{};PBST.g=PBST.g||{};PBST.sc=PBST.sc||'all';if(!PBFONTS[PBST.i])PBST.i=0;
  if(o.c)S.pbc=o.c;if(o.f)S.pbfs=o.f;if(typeof o.sx=='number')S.pbsx=o.sx;if(o.v)S.pbv=Object.assign({5:1,7:1},o.v);
  localStorage.setItem('pbCfgTs',r.ts);localStorage.setItem('pbGaya',JSON.stringify(PBST));localStorage.setItem('ptsl_pbcal',JSON.stringify({c:S.pbc,f:S.pbfs,v:S.pbv,p:'F4b',sx:S.pbsx}));
  pbGayaApply();if(typeof PB!=='undefined'&&PB.id&&document.querySelector('#pbpv'))pbPrev()}catch(e){}}
@@ -750,10 +750,22 @@ const pbV=(rec,k)=>{const F=rec.f,g=x=>{let v=F[x];if(v==null||v==='')v=pbD(rec)
 const PBFONTS=[['Monotype Corsiva (bawaan)','',.5],['Times New Roman',"'Times New Roman',Times,serif",.5],['Arial',"Arial,Helvetica,sans-serif",.55],['Calibri',"Calibri,Carlito,sans-serif",.5],['Bookman Old Style',"'Bookman Old Style','URW Bookman',serif",.58],['Tahoma',"Tahoma,Verdana,sans-serif",.56],['Courier New (mesin tik)',"'Courier New',Courier,monospace",.61],['Comic Sans',"'Comic Sans MS','Comic Neue',cursive",.56],['Tulisan tangan (Segoe Script)',"'Segoe Script','Bradley Hand',cursive",.63]];
 let PBST={i:0,b:0,m:0,ml:0,mr:0,mt:0,mb:0,jb:100,sb4:6.7};try{Object.assign(PBST,JSON.parse(localStorage.getItem('pbGaya'))||{})}catch(e){}
 if(!PBFONTS[PBST.i])PBST.i=0;
-PBST.h=PBST.h||{};PBST.p=PBST.p||{};PBST.sc=PBST.sc||'all';PBST.f=PBST.f||{};PBST.g=PBST.g||{};
+PBST.nb=PBST.nb||{};PBST.h=PBST.h||{};PBST.p=PBST.p||{};PBST.sc=PBST.sc||'all';PBST.f=PBST.f||{};PBST.g=PBST.g||{};
 function pbGayaApply(){const d=document.documentElement.style,f=PBFONTS[PBST.i][1];f?d.setProperty('--pbfont',f):d.removeProperty('--pbfont');d.setProperty('--pbbold',PBST.b?'700':'400');d.setProperty('--pbital',PBST.m?'italic':'normal');PBST.w?d.setProperty('--pbwarna',PBST.w):d.removeProperty('--pbwarna')}
 function pbGaya(k,v){PBST[k]=k=='w'||k=='sc'?v:+v;try{localStorage.setItem('pbGaya',JSON.stringify(PBST))}catch(e){}pbCfgSave();pbGayaApply();pbPrev()}
 pbGayaApply();
+/* ===== Pengecualian cetak batas: arah batas yang TIDAK dicetak, per halaman (di pratinjau tampil pudar & dicoret) ===== */
+const PBARAH=[['U','Utara'],['T','Timur'],['S','Selatan'],['B','Barat']];
+const pbNbSkip=(p,k)=>{const m=/^[bt]([utsb])$/.exec(k);return !!(m&&PBST.nb[p+':'+m[1].toUpperCase()])};
+const pbNbPages=()=>PBP.filter(p=>POS.concat(POS2).some(o=>o[0]==p&&/^[bt][utsb]$/.test(o[1])));
+function pbNbHTML(){const P=pbNbPages();return `<fieldset id="pbnb"><legend>Pengecualian cetak batas — tidak ikut tercetak</legend><p class="hint">Centang arah batas yang tidak ingin dicetak pada halaman tertentu (batas uraian dan nama pemilik berbatasan). Di pratinjau tampil pudar dan dicoret. Berlaku untuk semua berkas.</p>
+ <div style="overflow-x:auto"><table style="border-collapse:collapse"><tr><th></th>${P.map(p=>`<th style="padding:2px 8px">Hal. ${p}</th>`).join('')}<th></th></tr>
+ ${PBARAH.map(([d,n])=>`<tr><td style="padding:2px 8px">${n}</td>${P.map(p=>`<td style="text-align:center"><input type="checkbox" ${PBST.nb[p+':'+d]?'checked':''} onchange="pbNb(${p},'${d}',this.checked)"></td>`).join('')}<td><button class="btn s" onclick="pbNbRow('${d}')">Semua hal.</button></td></tr>`).join('')}</table></div>
+ <div style="margin-top:6px"><button class="btn s" onclick="pbNbAll(1)">Jangan cetak semua batas</button> <button class="btn s" onclick="pbNbAll(0)">Cetak semua batas</button></div></fieldset>`}
+function pbNbRef(){const e=$('#pbnb');if(e)e.outerHTML=pbNbHTML()}
+function pbNb(p,d,c){c?PBST.nb[p+':'+d]=1:delete PBST.nb[p+':'+d];pbGaya('i',PBST.i)}
+function pbNbRow(d){const P=pbNbPages(),on=!P.every(p=>PBST.nb[p+':'+d]);P.forEach(p=>on?PBST.nb[p+':'+d]=1:delete PBST.nb[p+':'+d]);pbGaya('i',PBST.i);pbNbRef()}
+function pbNbAll(on){const P=pbNbPages();PBARAH.forEach(([d])=>P.forEach(p=>on?PBST.nb[p+':'+d]=1:delete PBST.nb[p+':'+d]));pbGaya('i',PBST.i);pbNbRef()}
 /* margin (mm) & jarak baris (%) untuk posisi isian */
 let PBCP=1;
 const pbS=(k,p)=>{const o=PBST.h[p||PBCP];return o&&o[k]!=null?o[k]:k=='sx'?S.pbsx:PBST[k]};
@@ -814,10 +826,10 @@ function pbSketch(rec){const v=k=>pbV(rec,k),a=S.aj.find(r=>r.id==rec.id)||{},es
  if(v('sk_lm'))s+=T(8,Hh-14,'Patokan: '+v('sk_lm'),'start',11);
  s+=`<line x1="${W-30}" y1="46" x2="${W-30}" y2="16" stroke-width="2"/><polygon points="${W-30},10 ${W-35},20 ${W-25},20" fill="currentColor" stroke="none"/>`+T(W-30,60,'U','middle',12,1);
  return s+'</svg>'}
-function pbPage(rec,p,bg){PBCP=p;const kv=pbK(p),c=S.pbc[kv]||POFF,K=3.7795,fs0=+S.pbfs||12;let h='';
+function pbPage(rec,p,bg,prn){PBCP=p;const kv=pbK(p),c=S.pbc[kv]||POFF,K=3.7795,fs0=+S.pbfs||12;let h='';
  (kv!=p?POS2:POS).filter(o=>o[0]==p).forEach(o=>{const[_,k,x,y,w,f]=o;
   if(w=='c'){if(pbV(rec,k))h+=`<svg class="pbck" width="14" height="14" viewBox="0 0 14 14" style="left:${(pbPX(x)-7).toFixed(1)}px;top:${(pbPY(y)-7).toFixed(1)}px" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="2,7.5 5.5,11 12,2.5"/></svg>`;return}
-  const t=pbV(rec,k);if(t==='')return;const fs=pbFit(t,typeof w=='number'?w*XK*(1-(pbS('ml')+pbS('mr'))/215):w,f||fs0);const id=`${p}:${k}:${x}:${y}`,a=PBST.f[id]||{},g=PBST.g[rec.id+'|'+id]||{};h+=`<span class="pbt" data-id="${id}" style="left:${(pbPX(x)+(a.x||0)).toFixed(1)}px;top:${(pbPY(pbY4(kv,k,y))-fs*.85+(a.y||0)+pbPd(kv,y)).toFixed(1)}px;font-size:${(fs+(a.s||0)).toFixed(1)}px;letter-spacing:${a.l||0}px">${[...String(t)].map((c,i)=>`<i data-i="${i}" style="font-style:inherit;margin-right:${g[i]||0}px">${esc(c)}</i>`).join('')}</span>`});
+  const t=pbV(rec,k);if(t==='')return;const np=pbNbSkip(p,k);if(np&&prn)return;const fs=pbFit(t,typeof w=='number'?w*XK*(1-(pbS('ml')+pbS('mr'))/215):w,f||fs0);const id=`${p}:${k}:${x}:${y}`,a=PBST.f[id]||{},g=PBST.g[rec.id+'|'+id]||{};h+=`<span class="pbt${np?' pbnp':''}" data-id="${id}" style="left:${(pbPX(x)+(a.x||0)).toFixed(1)}px;top:${(pbPY(pbY4(kv,k,y))-fs*.85+(a.y||0)+pbPd(kv,y)).toFixed(1)}px;font-size:${(fs+(a.s||0)).toFixed(1)}px;letter-spacing:${a.l||0}px">${[...String(t)].map((c,i)=>`<i data-i="${i}" style="font-style:inherit;margin-right:${g[i]||0}px">${esc(c)}</i>`).join('')}</span>`});
  if(p==6)h+=pbSkImg(rec);
  return `<div class="pbpg">${bg?`<img class="pbbg" src="${kv!=p?(PBBX2[p]||''):(PBBG[p-1]||PBBX[p]||'')}" alt="">`:''}<div class="pbin" style="transform:translate(${(c[0]*K).toFixed(1)}px,${(c[1]*K).toFixed(1)}px)">${h}</div></div>`}
 function pbPrev(){const e=$('#pbpv');if(!e)return;const r=pbRec(PB.id),s=PB.s;
@@ -850,7 +862,7 @@ function pbBack(){PB.id=null;pbSave();pemberkasan()}
 function pbReset(){if(confirm('Kembalikan isian berkas ini ke data awal (dari pengajuan & DHKP)?')){const r=pbRec(PB.id),a=S.aj.find(x=>x.id==PB.id);r.f=pbDef(a);r.ts=Date.now();pbSave();pemberkasan()}}
 function pbPrint(pages){const r=pbRec(PB.id);if(!pages.length)return alert('Pilih minimal satu halaman.');pbSave();
  let e=$('#pbp');if(!e){e=document.createElement('div');e.id='pbp';document.body.appendChild(e)}
- e.innerHTML=pages.map(p=>pbPage(r,p,0)).join('');
+ e.innerHTML=pages.map(p=>pbPage(r,p,0,true)).join('');
  let s=$('#pbs');if(!s){s=document.createElement('style');s.id='pbs';document.head.appendChild(s)}
  s.textContent='@page{size:215mm 330mm;margin:0}';
  document.body.classList.add('ppb');setTimeout(()=>window.print(),60)}
@@ -937,7 +949,7 @@ function pemberkasan(){
  <span>Ukuran huruf <input type="number" step="0.5" min="8" max="18" value="${S.pbfs}" style="width:58px" onchange="pbFs(this.value)"></span>
  <span style="display:inline-flex;align-items:center;gap:6px;white-space:nowrap">Zoom <button class="btn s" onclick="pbZ(-1)" title="Perkecil">−</button><input type="range" id="pbzr" min="30" max="300" step="5" value="${Math.round(PB.s*100)}" style="width:110px" oninput="pbZs(this.value/100)"><button class="btn s" onclick="pbZ(1)" title="Perbesar">+</button><b id="pbtt" style="min-width:42px"></b><button class="btn s" onclick="pbZs(1)">100%</button><button class="btn s" onclick="pbZfit()">Pas lebar</button><span class="hint">atau Ctrl + scroll</span></span></div>
  <div class="pbn" id="pbed"></div>
- <div class="pbw"><div class="pbf"><div id="pbimg">${pbImgHTML()}</div><div id="pblc">${pbLcHTML()}</div>${PBS.map(g=>`<fieldset><legend>${g.g}</legend><div class="pbg">${g.f.map(fld).join('')}</div></fieldset>`).join('')}<p class="hint">Hal. 3, 10, 11, 12 tidak punya titik isian (diisi Panitia BPN atau hanya tanda tangan), sehingga dicetak sebagai halaman kosong agar urutan cetak tetap berurut; hilangkan centang bila tidak ingin dicetak. Tanda tangan, materai, dan nama yang sudah tercetak di kertas fisik tidak ikut dicetak.</p></div><div class="pbv" id="pbpv"></div></div>`;
+ <div class="pbw"><div class="pbf"><div id="pbimg">${pbImgHTML()}</div><div id="pblc">${pbLcHTML()}</div>${PBS.map(g=>`<fieldset><legend>${g.g}</legend><div class="pbg">${g.f.map(fld).join('')}</div></fieldset>${g.g.startsWith('Batas-batas')?pbNbHTML():''}`).join('')}<p class="hint">Hal. 3, 10, 11, 12 tidak punya titik isian (diisi Panitia BPN atau hanya tanda tangan), sehingga dicetak sebagai halaman kosong agar urutan cetak tetap berurut; hilangkan centang bila tidak ingin dicetak. Tanda tangan, materai, dan nama yang sudah tercetak di kertas fisik tidak ikut dicetak.</p></div><div class="pbv" id="pbpv"></div></div>`;
  pbPrev()}
 
 

@@ -924,11 +924,16 @@ function pbListData(){
   const sl=rows.slice(0,200);
   return {n:rows.length,tb:sl.map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r.nama)}</td><td>${esc(r.nik)}</td><td>${esc(r.alamat)}</td><td>${esc(r.nop)}</td><td>${esc(wpOf(r))}</td><td>${esc(r.nub||'')}</td><td>${esc(yu(r.yuridis))}</td><td>${esc(r.nib||'')}</td><td>${esc(r.luas||'')}</td><td><span class="badge">${esc(r.status)}</span></td><td>${done.has(r.id)?'✔ di server '+pbTm((S.pb.find(x=>x.id==r.id)||{}).ts):'—'}</td><td><button class="btn s p" onclick="pbOpen('${r.id}')">Isi / Cetak berkas</button>${done.has(r.id)?` <button class="btn s d" onclick="pbDel('${r.id}')">Hapus berkas</button>`:''}</td></tr>`).join('')||`<tr><td colspan="13" class="empty">Tidak ada pengajuan yang cocok dengan pencarian atau filter${PB.st?` (status “${esc(PB.st)}”). Ubah filter ke “Semua status”, atau ubah status pengajuan di tab Pengajuan PTSL.`:'.'}</td></tr>`};
 }
-function pbRefr(){const d=pbListData(),t=$('#pbtb'),c=$('#pbcnt');if(t)t.innerHTML=d.tb;if(c)c.textContent=d.n+' pengajuan'+(d.n>200?' (200 teratas ditampilkan, gunakan pencarian)':'')}
+/* bekukan kolom No, Nama, NIK (seperti tab Pengajuan); sisanya bisa digeser ke kanan */
+function pbFreeze(){const t=$('.tw table');if(!t)return;const hs=[...t.querySelectorAll('thead th')];if(hs.length<3)return;let x=0;const L=[];
+ for(let i=0;i<3;i++){L.push(x);x+=hs[i].getBoundingClientRect().width}
+ t.querySelectorAll('tr').forEach(tr=>{if(tr.children.length<3)return;for(let i=0;i<3;i++){const c=tr.children[i];if(c.colSpan>1)continue;c.classList.add('fz');c.style.left=L[i]+'px';c.classList.toggle('fl',i==2)}})}
+function pbRefr(){const d=pbListData(),t=$('#pbtb'),c=$('#pbcnt'),w=$('.tw'),sl=w?w.scrollLeft:0,st=w?w.scrollTop:0;if(t)t.innerHTML=d.tb;if(c)c.textContent=d.n+' pengajuan'+(d.n>200?' (200 teratas ditampilkan, gunakan pencarian)':'');pbFreeze();if(w){w.scrollLeft=sl;w.scrollTop=st}}
 const pbMengetik=()=>{const a=document.activeElement;return !!(a&&a.closest&&a.closest('#view')&&(a.tagName=='TEXTAREA'||(a.tagName=='INPUT'&&/^(text|search|number|date|)$/.test(a.type))))&&(Date.now()-(window._pbK||0)<2500)};
 document.addEventListener('keydown',()=>{window._pbK=Date.now()},true);
-function pemberkasan(){const a=document.activeElement,V=$('#view'),L=V&&V.contains(a)&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)?[...V.querySelectorAll('input,select,textarea')].indexOf(a):-1,ss=L>=0&&a.selectionStart!=null?[a.selectionStart,a.selectionEnd]:null,sp=$('.pbf'),sy=sp?sp.scrollTop:0;
+function pemberkasan(){const a=document.activeElement,V=$('#view'),L=V&&V.contains(a)&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)?[...V.querySelectorAll('input,select,textarea')].indexOf(a):-1,ss=L>=0&&a.selectionStart!=null?[a.selectionStart,a.selectionEnd]:null,sp=$('.pbf'),sy=sp?sp.scrollTop:0,tw=$('.tw'),tl=tw?tw.scrollLeft:0,tt=tw?tw.scrollTop:0;
  pemberkasan0();
+ {const w2=$('.tw');if(w2&&!PB.id&&tw){w2.scrollLeft=tl;w2.scrollTop=tt}}
  if(sp&&$('.pbf'))$('.pbf').scrollTop=sy;
  if(L>=0){const e=[...V.querySelectorAll('input,select,textarea')][L];if(e&&e!==document.activeElement){e.focus({preventScroll:true});try{if(ss)e.setSelectionRange(ss[0],ss[1])}catch(x){}}}}
 function pemberkasan0(){

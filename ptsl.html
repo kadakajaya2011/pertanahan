@@ -697,7 +697,7 @@ const PBS=[
 {g:'Data bidang tanah (dipakai di banyak halaman)',f:[['letak','Letak/Blok tanah','f'],['jalan','Jalan/Dusun','f'],['cno','No. Girik/Kohir/Kikitir (C)'],['persil','No. Persil'],['luas','Luas menurut Letter C ± (m²)'],['luasr','Luas sebenarnya / hasil ukur (m²) — hal. 2 & 13'],['sppt4','No. SPPT (blok-urut)'],['atasnama','Atas nama SPPT/WP','f'],['cnama','Atas nama di Buku Induk C','f'],['nib','NIB (hal. 8)']]},
 {g:'Batas-batas (uraian)',f:[['bu','Utara','f'],['bt','Timur','f'],['bs','Selatan','f'],['bb','Barat','f']]},
 {g:'Pemilik tanah berbatasan (nama)',f:[['tu','Utara'],['tt','Timur'],['ts','Selatan'],['tb','Barat']]},
-{g:'Riwayat tanah (hal. 4)',f:[['r1nama','1. Tercatat atas nama (24-09-1960)','f'],['r2tgl','2. Tanggal'],['r2ke','   Beralih ke'],['r2dasar','   Berdasarkan','dd',['Jual Beli','Jual Beli Lisan','Hibah','Hibah Lisan']],['r3tgl','3. Tanggal'],['r3ke','   Beralih ke'],['r3dasar','   Berdasarkan','dd',['Jual Beli','Jual Beli Lisan','Hibah','Hibah Lisan']]]},
+{g:'Riwayat tanah (hal. 4)',f:[['r1nama','1. Tercatat atas nama (24-09-1960)','f'],['r2tgl','2. Tanggal'],['r2ke','   Beralih ke'],['r2dasar','   Berdasarkan','dd',['Jual Beli Lisan','Hibah Lisan']],['r3tgl','3. Tanggal'],['r3ke','   Beralih ke'],['r3dasar','   Berdasarkan','dd',['Jual Beli Lisan','Hibah Lisan']]]},
 {g:'Kelebihan/Kekurangan luas (hal. 7) — otomatis dari luas sebenarnya bila kosong',f:[['selisih','Kelebihan/kekurangan luas (m²)'],['terbilang','Terbilang (meter persegi)','f']]},
 {g:'Kenyataan penguasaan (hal. 9) — butir 3.b otomatis dari Riwayat tanah',f:[['t3a_thn','Pada tahun'],['t3a_oleh','Dikuasai/dimiliki oleh','f']]},
 {g:'Surat Pernyataan Jual Beli/Hibah (hal. 13)',f:[['nama13','Nama','f'],['tgllhr','Tgl. lahir (mis. 11/11/1979)'],['umur','Umur (tahun)'],['pek13','Pekerjaan','f'],['adusun','Dusun (alamat pemohon)'],['art','RT'],['arw','RW'],['dari','Menerima/membeli dari (Pihak Pertama)'],['j1ttl','Pihak Pertama: TTL / (Umur) — V2','f'],['j1pek','Pihak Pertama: Pekerjaan — V2','dd',['Petani/Pekebun','Wiraswasta','Mengurus Rumah Tangga']],['j1alm','Pihak Pertama: Alamat — V2','f'],['sppt13','No. SPPT (setelah 32.13.030.025-)'],['blok13','Terletak di Blok'],['dusunb','Dusun (letak tanah)']]},
@@ -897,7 +897,7 @@ function pbFokus(k,pg){PB.pg=pg;pemberkasan();setTimeout(()=>{const e=document.q
 function pbAcakRiwayat(){const r=pbRec(PB.id),nm=String(pbV(r,'nama13')||'').trim();if(!nm)return alert('Nama pemohon belum ada.');
  const k2=String(pbV(r,'r2ke')||'').trim(),k3=String(pbV(r,'r3ke')||'').trim(),two=!!k3||(!!k2&&k2.toLowerCase()!=nm.toLowerCase());
  if(!confirm('Acak tanggal (1990–hari ini) dan dasar riwayat tanah, dan nama terakhir pada "Beralih ke" diisi '+nm+'. Lanjutkan?'))return;
- const a=new Date(1990,0,1).getTime(),b=Date.now(),T=()=>new Date(pbRnd(a/864e5,b/864e5)*864e5),D=['Jual Beli','Jual Beli Lisan','Hibah','Hibah Lisan'],f=r.f;
+ const a=new Date(1990,0,1).getTime(),b=Date.now(),T=()=>new Date(pbRnd(a/864e5,b/864e5)*864e5),D=['Jual Beli Lisan','Hibah Lisan'],f=r.f;
  let t=[T(),T()].sort((x,y)=>x-y);if(t[1]-t[0]<90*864e5)t[1]=new Date(Math.min(b,t[0].getTime()+pbRnd(90,700)*864e5));
  f.r2tgl=pbDMY(t[0]);f.r2dasar=pbPick(D);
  if(two){f.r2ke=k3?k2:k2;f.r3tgl=pbDMY(t[1]);f.r3ke=nm;f.r3dasar=pbPick(D);if(!f.r2ke)f.r2ke=k2}

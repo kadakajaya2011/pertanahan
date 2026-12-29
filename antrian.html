@@ -47,7 +47,7 @@ const kunci=r=>String(r.nik||r.id);
 function warga(){const m=new Map();S.aj.filter(r=>r.status==='Selesai').forEach(r=>{const k=kunci(r);if(!m.has(k))m.set(k,{k,nik:r.nik||'',nama:r.nama||'',tempat:r.tempat||'',tgl:r.tgl||'',alamat:r.alamat||'',ids:[]});m.get(k).ids.push(r.id)});return[...m.values()]}
 function render(){
  const c=cur();
- $('#cur').innerHTML=c?`<strong>${c.n}</strong><b>${esc(c.nama)}</b><span>${esc(c.alamat)}</span><dl><div><dt>NIK</dt><dd>${esc(c.nik||'-')}</dd></div><div><dt>Tempat, tanggal lahir</dt><dd>${esc(ttl(c))}</dd></div></dl>`:'<strong>–</strong><span>Menunggu panggilan berikutnya</span>';
+ $('#cur').innerHTML=c?`<strong>${c.n}</strong><b>${esc(c.nama)}</b><span>${esc(c.alamat)}</span><dl><div><dt>NIK</dt><dd>${esc(nikTampil(c.nik)||'-')}</dd></div><div><dt>Umur, tanggal lahir</dt><dd>${esc([umur(c.tgl),c.tgl?c.tgl.split('-').reverse().join('-'):''].filter(Boolean).join(', ')||'-')}</dd></div></dl>`:'<strong>–</strong><span>Menunggu panggilan berikutnya</span>';
  $('#tunggu').textContent=Q.filter(x=>x.s==='menunggu').slice(0,6).map(x=>x.n).join('   ')||'–';
  if(LAYAR)return;
  $('#q').innerHTML=Q.map(x=>`<div class="r"><span><b>${x.n}. ${esc(x.nama)}</b><br><small>${esc(x.alamat)} (${x.jml} sertifikat, ${x.s})</small></span>${x.s==='selesai'?'':`<button data-a="call" data-n="${x.n}">Panggil</button>`}</div>`).join('')||'<p>Belum ada antrian. Cari nama warga untuk memberi nomor.</p>';
@@ -70,6 +70,10 @@ function daftarSuara(){if(!('speechSynthesis'in window))return;
  $('#suara').innerHTML='<option value="">Otomatis (bahasa Indonesia)</option>'+v.map(x=>`<option value="${esc(x.voiceURI)}">${esc(x.name)} (${esc(x.lang)})</option>`).join('');
  $('#suara').value=v.some(x=>x.voiceURI===atur.suara)?atur.suara:''}
 function simpanAtur(){atur={suara:$('#suara').value,laju:+$('#laju').value};$('#nilai').textContent=atur.laju.toFixed(2)+'×';try{localStorage.setItem(SKEY,JSON.stringify(atur))}catch(e){}}
+function umur(t){const [y,m,d]=String(t||'').split('-').map(Number);if(!y||!m||!d)return'';const n=new Date();
+ return n.getFullYear()-y-((n.getMonth()+1<m||(n.getMonth()+1===m&&n.getDate()<d))?1:0)+' Tahun'}
+// Layar TV: digit NIK ke-11 sampai ke-15 disamarkan
+const nikTampil=k=>{k=String(k||'');return LAYAR?k.slice(0,10)+k.slice(10,15).replace(/./g,'*')+k.slice(15):k};
 function ucap(x){
  if(!('speechSynthesis'in window))return alert('Peramban ini tidak mendukung suara. Gunakan Chrome atau Edge.');
  const p=x;
